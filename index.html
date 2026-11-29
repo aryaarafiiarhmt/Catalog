@@ -3255,6 +3255,22 @@
             document.body.style.overflow = 'hidden';
         }
 
+        /* Deep link ?item=<shortcut> — buka detail produk langsung saat halaman dimuat.
+           Dipakai semua tautan Bagikan (?item=netflix, ?item=chatgptgo, dst).
+           Kalau item tidak dikenal, halaman tetap tampil normal seperti biasa. */
+        (function openDeepLinkedProduct() {
+            try {
+                const item = new URLSearchParams(window.location.search).get('item');
+                if (!item) return;
+                const key = String(item).trim().toLowerCase();
+                if (!key) return;
+                const prod = products.find(p => String(p.shortcut || '').toLowerCase() === key)
+                    || products.find(p => String(p.id) === key)
+                    || products.find(p => String(p.name || '').toLowerCase() === key);
+                if (prod) openModal(prod);
+            } catch (e) { /* abaikan deep link yang tidak valid */ }
+        })();
+
         function selectVariant(variant, btn) {
             currentVariant = variant;
             document.querySelectorAll('.variant-btn').forEach(b => b.classList.remove('active'));
