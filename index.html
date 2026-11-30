@@ -1370,6 +1370,56 @@
         </div>
     </div>
 
+    <!-- GENERATOR TEMPLATE PEMBAYARAN (#payment) — tanpa login, hanya baca array products lokal -->
+    <div id="paymentGenModal" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3" role="dialog" aria-modal="true" aria-labelledby="paymentGenTitle">
+        <div class="themed-modal-card rounded-2xl p-5 max-w-lg w-full max-h-[90vh] overflow-y-auto relative shadow-2xl custom-scrollbar" style="border-color: var(--accent-cyan);">
+            <button onclick="closePaymentGen()" class="close-modal" aria-label="Tutup Generator Pembayaran">&times;</button>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider mb-1 pr-8" style="color: var(--accent-cyan);">💳 Generator Template Pembayaran</div>
+            <h3 id="paymentGenTitle" class="font-extrabold text-base mb-1">Template Chat Pembayaran — AFIAR STORE</h3>
+            <p class="text-[11px] mb-3" style="color: var(--text-muted);">Pilih produk, tipe, dan durasi — harga terisi otomatis dari katalog. Salin chatnya, lalu kirim bersama gambar QRIS di bawah.</p>
+
+            <div class="space-y-3">
+                <div>
+                    <label for="payGenProd" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">1. Produk:</label>
+                    <select id="payGenProd" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold"></select>
+                </div>
+                <div>
+                    <label for="payGenType" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">2. Tipe:</label>
+                    <select id="payGenType" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold"></select>
+                </div>
+                <div id="payGenDurWrap">
+                    <label for="payGenDur" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">3. Durasi:</label>
+                    <select id="payGenDur" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold"></select>
+                </div>
+                <div id="payGenNoDurNote" class="hidden p-2.5 rounded-lg themed-subbox text-[11px] font-semibold" style="color: var(--text-secondary);">Sekali bayar / tanpa durasi — paket ini tidak memiliki pilihan durasi.</div>
+                <div>
+                    <label for="payGenPrice" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Total Harga:</label>
+                    <input type="text" id="payGenPrice" readonly class="w-full themed-input rounded-lg px-3 py-2 text-xs font-extrabold">
+                    <div id="payGenPriceNote" class="hidden text-[10px] mt-1 font-semibold" style="color: var(--accent-gold);">Harga = harga Google Play + Rp4.000 (cek harga Google Play saat order).</div>
+                </div>
+                <div>
+                    <label for="payGenBuyer" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Nama Pembeli (opsional):</label>
+                    <input type="text" id="payGenBuyer" placeholder="Contoh: Rafi (kosong = disapa &quot;Halo Kak&quot;)" autocomplete="off" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold">
+                </div>
+                <div>
+                    <label for="payGenPreview" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Preview Template Chat:</label>
+                    <textarea id="payGenPreview" readonly rows="11" class="w-full themed-input rounded-lg px-3 py-2 text-xs leading-relaxed custom-scrollbar"></textarea>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    <button type="button" onclick="paymentCopyChat()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all">📋 Salin Chat</button>
+                    <button type="button" onclick="paymentOpenWhatsApp()" class="py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl transition-all">💬 Buka di WhatsApp</button>
+                    <a href="qris-payment-template.png" download="qris-afiar-store.png" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all text-center flex items-center justify-center">⬇️ Unduh Gambar QR</a>
+                </div>
+
+                <div class="p-3 rounded-xl themed-subbox border text-center" style="border-color: var(--border-color);">
+                    <div class="text-[11px] font-bold mb-2" style="color: var(--text-secondary);">Kirim gambar ini bersama chat di atas</div>
+                    <img src="qris-payment-template.png" alt="Template QRIS AFIAR STORE" style="max-width: 260px;" class="w-full mx-auto rounded-xl border" loading="lazy">
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Sticky Header & Search -->
     <header class="header-sticky">
         <div class="header-inner">
@@ -1679,6 +1729,195 @@
             clearAdminCredentialInputs();
             showAdminError('');
             const modalEl = document.getElementById('adminSurveyGenModal');
+            modalEl.classList.add('hidden');
+            modalEl.classList.remove('flex');
+            document.body.style.overflow = 'auto';
+        }
+
+        // ===== GENERATOR TEMPLATE PEMBAYARAN (#payment) — tanpa login, hanya baca array products lokal =====
+        // Nama varian menggabungkan tipe + durasi dalam satu string, mis. "Sharing 8U (1H)" atau
+        // "1P2U Luar (1 Bln)". Tipe = nama varian tanpa akhiran durasi dalam kurung; durasi = isi kurung.
+        // Varian tanpa kurung (mis. "Private Legal", "Lifetime Android", "1 Cek Nomor") = tanpa durasi.
+        function paymentParseVariant(variantName) {
+            const m = String(variantName || '').match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+            if (!m) return { type: String(variantName || '').trim(), durationRaw: null };
+            return { type: m[1].trim(), durationRaw: m[2].trim() };
+        }
+
+        // Normalisasi tampilan durasi; pencarian varian tetap memakai string aslinya (durationRaw).
+        function paymentFormatDuration(raw) {
+            if (!raw) return '';
+            const s = String(raw).trim();
+            const gar = s.match(/^Gar\s+(\d+)\s*B$/i);
+            if (gar) return 'Garansi ' + gar[1] + ' Bulan';
+            const h = s.match(/^(\d+)\s*H$/i);
+            if (h) return h[1] + ' Hari';
+            const b = s.match(/^(\d+)\s*B$/i);
+            if (b) return b[1] + ' Bulan';
+            const bln = s.match(/^(\d+)\s*Bln$/i);
+            if (bln) return bln[1] + ' Bulan';
+            const thn = s.match(/^(\d+)\s*Thn$/i);
+            if (thn) return thn[1] + ' Tahun';
+            return s; // "1 Hari", "7 Hari", "1 Bulan", "1 Jam", "5 Hari" dst sudah tampil apa adanya
+        }
+
+        function paymentUniqueTypes(prod) {
+            const seen = {};
+            const types = [];
+            (prod.variants || []).forEach(function (v) {
+                const t = paymentParseVariant(v.name).type;
+                if (!seen[t]) { seen[t] = true; types.push(t); }
+            });
+            return types;
+        }
+
+        // Varian terpilih dari kombinasi produk + tipe + durasi (durasi dicocokkan dgn string aslinya).
+        function paymentSelectedVariant() {
+            const prodSel = document.getElementById('payGenProd');
+            const typeSel = document.getElementById('payGenType');
+            const durSel = document.getElementById('payGenDur');
+            if (!prodSel || !typeSel) return null;
+            const prod = products.find(function (p) { return String(p.id) === prodSel.value; });
+            if (!prod) return null;
+            const type = typeSel.value;
+            const durRaw = (durSel && !durSel.disabled) ? durSel.value : null;
+            const match = (prod.variants || []).find(function (v) {
+                const parsed = paymentParseVariant(v.name);
+                if (parsed.type !== type) return false;
+                if (durRaw === null) return parsed.durationRaw === null;
+                return parsed.durationRaw === durRaw;
+            });
+            if (!match) return null;
+            return { prod: prod, variant: match, type: type, durationRaw: paymentParseVariant(match.name).durationRaw };
+        }
+
+        function paymentPopulateProducts() {
+            const sel = document.getElementById('payGenProd');
+            if (!sel || sel.options.length > 0) return;
+            const order = ['AI & INTELLIGENCE', 'STREAMING & HIBURAN', 'CREATIVE & EDITING', 'PRODUCTIVITY & EDU', 'LAIN-LAIN'];
+            order.forEach(function (cat) {
+                const group = document.createElement('optgroup');
+                group.label = cat;
+                products.filter(function (p) { return p.cat === cat; }).forEach(function (p) {
+                    const opt = document.createElement('option');
+                    opt.value = String(p.id);
+                    opt.textContent = p.name;
+                    group.appendChild(opt);
+                });
+                if (group.children.length > 0) sel.appendChild(group);
+            });
+            // Produk di luar 5 kategori di atas (jika ada di masa depan) tetap ikut tampil.
+            products.filter(function (p) { return order.indexOf(p.cat) === -1; }).forEach(function (p) {
+                const opt = document.createElement('option');
+                opt.value = String(p.id);
+                opt.textContent = p.name;
+                sel.appendChild(opt);
+            });
+        }
+
+        function paymentPopulateTypes() {
+            const prodSel = document.getElementById('payGenProd');
+            const typeSel = document.getElementById('payGenType');
+            if (!prodSel || !typeSel) return;
+            const prod = products.find(function (p) { return String(p.id) === prodSel.value; });
+            typeSel.innerHTML = '';
+            if (!prod) return;
+            paymentUniqueTypes(prod).forEach(function (t) {
+                const opt = document.createElement('option');
+                opt.value = t;
+                opt.textContent = t;
+                typeSel.appendChild(opt);
+            });
+            paymentPopulateDurations();
+        }
+
+        function paymentPopulateDurations() {
+            const prodSel = document.getElementById('payGenProd');
+            const typeSel = document.getElementById('payGenType');
+            const durSel = document.getElementById('payGenDur');
+            const durWrap = document.getElementById('payGenDurWrap');
+            const noDurNote = document.getElementById('payGenNoDurNote');
+            if (!prodSel || !typeSel || !durSel) return;
+            const prod = products.find(function (p) { return String(p.id) === prodSel.value; });
+            durSel.innerHTML = '';
+            if (!prod) return;
+            const durs = [];
+            (prod.variants || []).forEach(function (v) {
+                const parsed = paymentParseVariant(v.name);
+                if (parsed.type === typeSel.value && parsed.durationRaw && durs.indexOf(parsed.durationRaw) === -1) {
+                    durs.push(parsed.durationRaw);
+                }
+            });
+            if (durs.length === 0) {
+                durSel.disabled = true;
+                if (durWrap) durWrap.classList.add('hidden');
+                if (noDurNote) noDurNote.classList.remove('hidden');
+            } else {
+                durSel.disabled = false;
+                if (durWrap) durWrap.classList.remove('hidden');
+                if (noDurNote) noDurNote.classList.add('hidden');
+                durs.forEach(function (d) {
+                    const opt = document.createElement('option');
+                    opt.value = d;
+                    opt.textContent = paymentFormatDuration(d);
+                    durSel.appendChild(opt);
+                });
+            }
+            paymentUpdatePreview();
+        }
+
+        function paymentUpdatePreview() {
+            const sel = paymentSelectedVariant();
+            const priceEl = document.getElementById('payGenPrice');
+            const priceNote = document.getElementById('payGenPriceNote');
+            const preview = document.getElementById('payGenPreview');
+            if (!sel || !priceEl || !preview) return;
+            const price = sel.variant.price;
+            priceEl.value = 'Rp ' + price;
+            const isGplay = /gplay/i.test(price);
+            if (priceNote) {
+                priceNote.classList.toggle('hidden', !isGplay);
+                if (isGplay) priceNote.textContent = 'Harga = harga Google Play + Rp4.000 (cek harga Google Play saat order).';
+            }
+            const buyerInput = document.getElementById('payGenBuyer');
+            const buyer = buyerInput ? buyerInput.value.trim() : '';
+            const greeting = buyer ? 'Halo ' + buyer + ',' : 'Halo Kak,';
+            const durLabel = sel.durationRaw ? paymentFormatDuration(sel.durationRaw) : '';
+            const paket = durLabel ? sel.type + ' (' + durLabel + ')' : sel.type;
+            preview.value = greeting + ' terima kasih sudah order di AFIAR STORE 🙏\n\nBerikut detail ordernya:\n• Produk: ' + sel.prod.name + '\n• Paket: ' + paket + '\n• Total: Rp ' + price + '\n\nPembayaran via QRIS, scan kode QR di bawah ini ya Kak.\n\nSetelah bayar, kirim screenshot bukti pembayarannya ke sini, biar langsung kami proses. Terima kasih Kak 🙏';
+        }
+
+        function paymentCopyChat() {
+            const preview = document.getElementById('payGenPreview');
+            if (!preview || !preview.value) return;
+            copyTextSafe(preview.value, 'Template chat pembayaran berhasil disalin');
+        }
+
+        function paymentOpenWhatsApp() {
+            const preview = document.getElementById('payGenPreview');
+            if (!preview || !preview.value) return;
+            window.open('https://wa.me/?text=' + encodeURIComponent(preview.value), '_blank');
+        }
+
+        function openPaymentGen() {
+            paymentPopulateProducts();
+            const prodSel = document.getElementById('payGenProd');
+            if (prodSel && !prodSel.dataset.payInit) {
+                prodSel.dataset.payInit = '1';
+                prodSel.addEventListener('change', paymentPopulateTypes);
+                document.getElementById('payGenType').addEventListener('change', paymentPopulateDurations);
+                document.getElementById('payGenDur').addEventListener('change', paymentUpdatePreview);
+                document.getElementById('payGenBuyer').addEventListener('input', paymentUpdatePreview);
+            }
+            paymentPopulateTypes();
+            const modalEl = document.getElementById('paymentGenModal');
+            modalEl.classList.remove('hidden');
+            modalEl.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closePaymentGen() {
+            const modalEl = document.getElementById('paymentGenModal');
             modalEl.classList.add('hidden');
             modalEl.classList.remove('flex');
             document.body.style.overflow = 'auto';
@@ -3144,6 +3383,14 @@
         document.getElementById('searchInput').addEventListener('input', (e) => {
             const val = e.target.value;
             const cleanCmd = val.trim().toLowerCase();
+
+            if (cleanCmd === '#payment') {
+                e.target.value = '';
+                document.getElementById('clearSearchBtn').style.display = 'none';
+                triggerRender();
+                openPaymentGen();
+                return;
+            }
 
             if (cleanCmd === '#survei' || cleanCmd === '#admin') {
                 e.target.value = '';
