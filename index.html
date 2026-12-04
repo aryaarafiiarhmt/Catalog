@@ -1312,15 +1312,7 @@
                     </div>
                     <div>
                         <label for="adminGenDur" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Pilih Paket Durasi Customer:</label>
-                        <select id="adminGenDur" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold">
-                            <option value="1 Hari">Paket 1 Hari</option>
-                            <option value="3 Hari">Paket 3 Hari</option>
-                            <option value="5 Hari">Paket 5 Hari</option>
-                            <option value="7 Hari" selected>Paket 7 Hari</option>
-                            <option value="14 Hari">Paket 14 Hari</option>
-                            <option value="1 Bulan">Paket 1 Bulan</option>
-                            <option value="Tahunan / Lifetime">Tahunan / Lifetime</option>
-                        </select>
+                        <select id="adminGenDur" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold"></select>
                     </div>
                     <div>
                         <label for="adminGenPhone" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Nomor HP Pelanggan (Disimpan Privat &amp; Otomatis Disamarkan):</label>
@@ -1713,6 +1705,11 @@
                     adminProdSelect.appendChild(opt);
                 });
             }
+            if (adminProdSelect && !adminProdSelect.dataset.adminInit) {
+                adminProdSelect.dataset.adminInit = '1';
+                adminProdSelect.addEventListener('change', adminPopulateDurations);
+            }
+            adminPopulateDurations();
             const box = document.getElementById('generatedTicketBox');
             if (box) box.classList.add('hidden');
 
@@ -1723,6 +1720,50 @@
             modalEl.classList.remove('hidden');
             modalEl.classList.add('flex');
             document.body.style.overflow = 'hidden';
+        }
+
+        // ===== DURASI TIKET SURVEI MENGIKUTI KATALOG =====
+        // Daftar durasi diambil dari varian produk terpilih (gabungan semua tipe),
+        // memakai paymentParseVariant/paymentFormatDuration yang sama dengan #payment.
+        // Nilai yang disimpan ke tiket tetap label durasi ("7 Hari", "1 Bulan", ...)
+        // sehingga tiket lama & tampilan survei tidak berubah.
+        var ADMIN_DUR_FALLBACK = ['1 Hari', '3 Hari', '5 Hari', '7 Hari', '14 Hari', '1 Bulan', 'Tahunan / Lifetime'];
+        function adminDurSortKey(label) {
+            const m = String(label).match(/(\d+)\s*(Hari|Bulan|Tahun)/i);
+            if (!m) return 9999;
+            const n = parseInt(m[1], 10);
+            if (/hari/i.test(m[2])) return n;
+            if (/bulan/i.test(m[2])) return n * 30;
+            return n * 365;
+        }
+
+        function adminPopulateDurations() {
+            const prodSel = document.getElementById('adminGenProd');
+            const durSel = document.getElementById('adminGenDur');
+            if (!prodSel || !durSel) return;
+            const prod = products.find(function (p) { return p.name === prodSel.value; });
+            const seen = {};
+            const labels = [];
+            ((prod && prod.variants) || []).forEach(function (v) {
+                const parsed = paymentParseVariant(v.name);
+                if (!parsed.durationRaw) return;
+                const label = paymentFormatDuration(parsed.durationRaw);
+                if (!label || seen[label]) return;
+                seen[label] = true;
+                labels.push(label);
+            });
+            const list = labels.length ? labels : ADMIN_DUR_FALLBACK;
+            // Urutkan kronologis (1 Hari ... 14 Hari ... 1 Bulan ... 1 Tahun) agar enak dipilih.
+            labels.sort(function (a, b) { return adminDurSortKey(a) - adminDurSortKey(b); });
+            durSel.innerHTML = '';
+            list.forEach(function (label) {
+                const opt = document.createElement('option');
+                opt.value = label;
+                opt.textContent = 'Paket ' + label;
+                durSel.appendChild(opt);
+            });
+            // Default 7 Hari bila tersedia (perilaku lama), kalau tidak opsi pertama.
+            durSel.value = list.indexOf('7 Hari') !== -1 ? '7 Hari' : list[0];
         }
 
         function closeAdminSurveyGen() {
