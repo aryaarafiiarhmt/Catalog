@@ -1136,6 +1136,7 @@
             <div id="surveyFormView">
                 <h3 id="surveyTitle" class="font-extrabold text-base sm:text-lg pr-8">Survei Kepuasan Pelanggan</h3>
                 <p class="text-xs mb-3.5" style="color: var(--text-muted);">Penilaian jujur Anda (bintang 1–5) sangat berarti bagi evaluasi layanan AFIAR STORE.</p>
+                <p class="text-xs mb-3.5 font-semibold" style="color: var(--success);">✅ Gratis, cuma sekitar 1 menit — survei ini bukan pembelian dan tidak ada kewajiban lanjut.</p>
 
                 <!-- Kotak Error Validasi / Jaringan (Tetap mempertahankan isi form) -->
                 <div id="surveyErrorBanner" class="hidden mb-3.5 p-3 rounded-xl text-xs font-semibold" style="background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger);" role="alert"></div>
@@ -2945,7 +2946,7 @@
                 const baseUrl = window.location.origin + window.location.pathname;
                 const inviteLink = `${baseUrl}?ticket=${encodeURIComponent(ticketCode)}`;
 
-                const waText = `Halo Kak (${maskedPhone})! ⚡ Masa aktif layanan *${prodName} (${durName})* Kakak di *AFIAR STORE* telah selesai.\n\nTerima kasih sudah mempercayakan kebutuhan akun premium Kakak kepada kami. Demi menjaga kualitas layanan ke depannya, mohon bantuannya mengisi *Survei Kepuasan Pelanggan* melalui tautan tiket sekali pakai berikut:\n\n👉 ${inviteLink}\n\n*(Identitas Kakak otomatis disamarkan demi privasi. Jika ingin memperpanjang masa aktif atau mencoba layanan lain, silakan balas pesan ini kapan saja ya Kak!)*\n\n*Transparan & Garansi S&K Berlaku — AFIAR STORE*`;
+                const waText = `Halo Kak! 👋\n\nMakasih banyak ya udah pakai *${prodName} (${durName})* di AFIAR STORE 🙏\n\nBoleh minta tolong sebentar? Kakak bisa isi survei singkat (cuma sekitar 1 menit) lewat link di bawah ini:\n\n👉 ${inviteLink}\n\nTenang aja Kak, link ini GRATIS dan cuma buat survei — nggak perlu beli apa-apa dan nggak ada kewajiban lanjut. Identitas Kakak juga tetap kami jaga privasinya 😊\n\nOh iya, kalau suatu saat mau perpanjang atau coba layanan lain, tinggal balas chat ini aja ya — santai aja, nggak ada kewajiban apa-apa.\n\nMakasih banyak ya Kak! 💛\n— AFIAR STORE`;
 
                 await copyTextSafe(waText, `Tiket ${ticketCode} dibuat & Chat WA berhasil disalin!`);
 
