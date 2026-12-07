@@ -1156,7 +1156,7 @@
                             <div id="surveyFixedProductText" class="font-extrabold mt-0.5" style="color: var(--text-main);">-</div>
                         </div>
                         <div>
-                            <div class="text-[10px] font-semibold" style="color: var(--text-muted);">Paket Durasi</div>
+                            <div id="surveyFixedDurationLabel" class="text-[10px] font-semibold" style="color: var(--text-muted);">Paket Durasi</div>
                             <div id="surveyFixedDurationText" class="font-extrabold mt-0.5" style="color: var(--text-main);">-</div>
                         </div>
                     </div>
@@ -1312,7 +1312,7 @@
                         <select id="adminGenProd" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold"></select>
                     </div>
                     <div>
-                        <label for="adminGenDur" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Pilih Paket Durasi Customer:</label>
+                        <label id="adminGenDurLabel" for="adminGenDur" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Pilih Paket Durasi Customer:</label>
                         <select id="adminGenDur" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold"></select>
                     </div>
                     <div>
@@ -1741,6 +1741,7 @@
         function adminPopulateDurations() {
             const prodSel = document.getElementById('adminGenProd');
             const durSel = document.getElementById('adminGenDur');
+            const durLabelEl = document.getElementById('adminGenDurLabel');
             if (!prodSel || !durSel) return;
             const prod = products.find(function (p) { return p.name === prodSel.value; });
             const seen = {};
@@ -1753,14 +1754,29 @@
                 seen[label] = true;
                 labels.push(label);
             });
-            const list = labels.length ? labels : ADMIN_DUR_FALLBACK;
-            // Urutkan kronologis (1 Hari ... 14 Hari ... 1 Bulan ... 1 Tahun) agar enak dipilih.
-            labels.sort(function (a, b) { return adminDurSortKey(a) - adminDurSortKey(b); });
+            let list, kind;
+            if (labels.length) {
+                // Urutkan kronologis (1 Hari ... 14 Hari ... 1 Bulan ... 1 Tahun) agar enak dipilih.
+                labels.sort(function (a, b) { return adminDurSortKey(a) - adminDurSortKey(b); });
+                list = labels;
+                kind = 'durasi';
+            } else {
+                // Produk tanpa durasi (mis. Joki Tugas): pakai tipe varian sebagai "Jenis Layanan".
+                const types = [];
+                ((prod && prod.variants) || []).forEach(function (v) {
+                    const t = paymentParseVariant(v.name).type;
+                    if (t && types.indexOf(t) === -1) types.push(t);
+                });
+                list = types.length ? types : ADMIN_DUR_FALLBACK;
+                kind = types.length ? 'layanan' : 'durasi';
+            }
+            if (durLabelEl) durLabelEl.textContent = kind === 'layanan' ? 'Pilih Jenis Layanan Customer:' : 'Pilih Paket Durasi Customer:';
+            durSel.dataset.kind = kind;
             durSel.innerHTML = '';
             list.forEach(function (label) {
                 const opt = document.createElement('option');
                 opt.value = label;
-                opt.textContent = 'Paket ' + label;
+                opt.textContent = (kind === 'layanan' ? '' : 'Paket ') + label;
                 durSel.appendChild(opt);
             });
             // Default 7 Hari bila tersedia (perilaku lama), kalau tidak opsi pertama.
@@ -2752,11 +2768,14 @@
             verifiedTicketRecord = {
                 product: String(ticketData.product),
                 duration: String(ticketData.duration),
+                durLabel: ticketData.durLabel ? String(ticketData.durLabel) : 'Paket Durasi',
                 maskedPhone: ticketData.maskedPhone ? String(ticketData.maskedPhone) : ""
             };
 
             const prodTextEl = document.getElementById('surveyFixedProductText');
             const durTextEl = document.getElementById('surveyFixedDurationText');
+            const durLabelEl = document.getElementById('surveyFixedDurationLabel');
+            if (durLabelEl) durLabelEl.textContent = verifiedTicketRecord.durLabel;
             const phoneRowEl = document.getElementById('surveyMaskedPhoneRow');
             const phoneTextEl = document.getElementById('surveyFixedMaskedPhone');
 
@@ -2934,9 +2953,12 @@
                 // Cegah tabrakan kode tiket lama (collision protection)
                 for (let attempt = 0; attempt < 3; attempt++) {
                     ticketCode = generateCryptographicTicketCode();
+                    const durSelEl = document.getElementById('adminGenDur');
+                    const durLabel = durSelEl && durSelEl.dataset.kind === 'layanan' ? 'Jenis Layanan' : 'Paket Durasi';
                     created = await window.saveNewTicketToFirebase(ticketCode, {
                         product: prodName,
                         duration: durName,
+                        durLabel: durLabel,
                         maskedPhone: maskedPhone,
                         fullPhonePrivate: normalizedPhone
                     });
