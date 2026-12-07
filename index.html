@@ -1915,18 +1915,22 @@
             const preview = document.getElementById('payGenPreview');
             if (!sel || !priceEl || !preview) return;
             const price = sel.variant.price;
-            priceEl.value = 'Rp ' + price;
+            const isNego = isNegoPrice(price);
+            priceEl.value = isNego ? 'Sesuai kesepakatan' : 'Rp ' + price;
             const isGplay = /gplay/i.test(price);
             if (priceNote) {
-                priceNote.classList.toggle('hidden', !isGplay);
+                priceNote.classList.toggle('hidden', !isGplay && !isNego);
                 if (isGplay) priceNote.textContent = 'Harga = harga Google Play + Rp4.000 (cek harga Google Play saat order).';
+                else if (isNego) priceNote.textContent = 'Harga sesuai kesepakatan dengan admin — diskusikan dulu via chat sebelum bayar.';
             }
             const buyerInput = document.getElementById('payGenBuyer');
             const buyer = buyerInput ? buyerInput.value.trim() : '';
             const greeting = buyer ? 'Halo ' + buyer + ',' : 'Halo Kak,';
             const durLabel = sel.durationRaw ? paymentFormatDuration(sel.durationRaw) : '';
             const paket = durLabel ? sel.type + ' (' + durLabel + ')' : sel.type;
-            preview.value = greeting + ' terima kasih sudah order di AFIAR STORE 🙏\n\nBerikut detail ordernya:\n• Produk: ' + sel.prod.name + '\n• Paket: ' + paket + '\n• Total: Rp ' + price + '\n\nPembayaran via QRIS, scan kode QR di bawah ini ya Kak.\n\nSetelah bayar, kirim screenshot bukti pembayarannya ke sini, biar langsung kami proses. Terima kasih Kak 🙏';
+            const totalLabel = isNego ? 'Sesuai kesepakatan' : 'Rp ' + price;
+            const payText = isNego ? 'Harga sesuai kesepakatan ya Kak — diskusikan dulu dengan admin sebelum pembayaran.' : 'Pembayaran via QRIS, scan kode QR di bawah ini ya Kak.\n\nSetelah bayar, kirim screenshot bukti pembayarannya ke sini, biar langsung kami proses.';
+            preview.value = greeting + ' terima kasih sudah order di AFIAR STORE 🙏\n\nBerikut detail ordernya:\n• Produk: ' + sel.prod.name + '\n• Paket: ' + paket + '\n• Total: ' + totalLabel + '\n\n' + payText + ' Terima kasih Kak 🙏';
         }
 
         function paymentCopyChat() {
@@ -2148,7 +2152,8 @@
             { id: 37, cat: "PRODUCTIVITY & EDU", name: "GetContact Premium", shortcut: "getcontact", logo: "https://ui-avatars.com/api/?name=GTC&background=00f0ff&color=000", badges: [], startPrice: "2.000", variants: [ {name: "Private Nogar (1 Hari)", price: "2.000"}, {name: "Private Fullgar (1 Hari)", price: "3.000"}, {name: "Private Nogar (1 Bln)", price: "7.000"}, {name: "Private Fullgar (1 Bln)", price: "12.000"} ], details: "▪ Private (Nomor HP Customer)\n• 1 Hari : 2k (Nogar) | 3k (Fullgar)\n• 3 Hari : 4k (Fullgar)\n• 5 Hari : 5k (Fullgar)\n• 7 Hari : 3.8k (Nogar) | 6k (Fullgar)\n• 1 Bulan : 7k (Nogar) | 12k (Fullgar)\n📌 Keuntungan & Ketentuan:\n✅ Bebas iklan, lihat siapa yang mengecek tag nomor Anda, & lencana premium\n✅ Wajib standby OTP saat proses aktivasi" },
             { id: 38, cat: "PRODUCTIVITY & EDU", name: "GoodNotes 6", shortcut: "goodnotes", logo: "https://ui-avatars.com/api/?name=GN&background=00f0ff&color=000", badges: [], startPrice: "19.000", variants: [ {name: "Lifetime iOS / iPadOS", price: "19.000"} ], details: "▪ Sharing iOS / iPadOS\n• Lifetime : 19k\n📌 Ketentuan:\n✅ Garansi 6 Bulan\n✅ Sistem pinjam Apple ID seller" },
             { id: 39, cat: "PRODUCTIVITY & EDU", name: "Wattpad Premium", shortcut: "wattpad", logo: "https://cdn.simpleicons.org/wattpad/FF500A", badges: [], startPrice: "2.800", variants: [ {name: "Sharing (1 Hari)", price: "2.800"}, {name: "Sharing (7 Hari)", price: "6.000"}, {name: "Sharing (1 Bln)", price: "8.000"}, {name: "Sharing (1 Thn)", price: "17.000"} ], details: "▪ Sharing (Tanpa Iklan)\n• 1 Hari : 2.8k | 3 Hari : 3.5k\n• 5 Hari : 4.5k | 7 Hari : 6k\n• 1 Bulan : 8k | 3 Bulan : 11k\n• 6 Bulan : 15k | 1 Tahun : 17k\n📌 Ketentuan:\n✅ Bebas iklan (Tidak termasuk Paid Story/Koin)\n✅ Akun dari seller (1 Tahun garansi 6 bulan)" },
-            { id: 40, cat: "LAIN-LAIN", name: "Jasa Cek GTC", shortcut: "gtc", logo: "https://ui-avatars.com/api/?name=GTC&background=00f0ff&color=000", badges: [], startPrice: "1.000", variants: [ {name: "1 Cek Nomor", price: "1.000"}, {name: "3 Cek Nomor", price: "2.700"}, {name: "5 Cek Nomor", price: "4.500"} ], details: "▪ Jasa Cek GetContact (GTC)\n• 1 Cek Nomor : 1.000p\n• 3 Cek Nomor : 2.7k\n• 5 Cek Nomor : 4.5k\n📌 Catatan:\n✅ Dikirim hasil screenshot/video record tag nomor.\n✅ Jika melebihi 50 tag maka akan direcord!\n⚠️ Tidak ada refund apabila dicek nomor diprivate atau tidak ada tag (slot akun tetap berkurang)." }
+            { id: 40, cat: "LAIN-LAIN", name: "Jasa Cek GTC", shortcut: "gtc", logo: "https://ui-avatars.com/api/?name=GTC&background=00f0ff&color=000", badges: [], startPrice: "1.000", variants: [ {name: "1 Cek Nomor", price: "1.000"}, {name: "3 Cek Nomor", price: "2.700"}, {name: "5 Cek Nomor", price: "4.500"} ], details: "▪ Jasa Cek GetContact (GTC)\n• 1 Cek Nomor : 1.000p\n• 3 Cek Nomor : 2.7k\n• 5 Cek Nomor : 4.5k\n📌 Catatan:\n✅ Dikirim hasil screenshot/video record tag nomor.\n✅ Jika melebihi 50 tag maka akan direcord!\n⚠️ Tidak ada refund apabila dicek nomor diprivate atau tidak ada tag (slot akun tetap berkurang)." },
+            { id: 41, cat: "PRODUCTIVITY & EDU", name: "Joki Tugas", shortcut: "joki", logo: "https://ui-avatars.com/api/?name=JT&background=1a202c&color=00f0ff&font-size=0.45", badges: ["BARU"], startPrice: "Nego", variants: [ {name: "Joki Tugas", price: "Nego"}, {name: "Perbaikan Format Word", price: "Nego"}, {name: "Metopen", price: "Nego"}, {name: "Lainnya", price: "Nego"} ], details: "▪ JOKI TUGAS — AFIAR STORE\n\n▪ Layanan\n• Joki Tugas (tugas sekolah / kuliah)\n• Perbaikan Format Word (margin, spasi, daftar isi, daftar pustaka, dll)\n• Metopen (bimbingan metodologi penelitian)\n• Lainnya (tanya admin dulu)\n\n💰 Harga: bisa didiskusikan / nego — chat admin dulu, sepakati harga sebelum pengerjaan.\n\n📌 Ketentuan:\n✅ Kirim detail tugas & deadline saat order\n✅ Harga disepakati dulu, baru dikerjakan\n✅ Revisi menyesuaikan kesepakatan\n✅ Kerahasiaan tugas terjaga" }
         ];
 
         /* =========================================================
@@ -3107,6 +3112,11 @@
             return isNaN(num) ? 999999 : num;
         }
 
+        // Harga nego (mis. Joki Tugas): tampil "Sesuai kesepakatan", bukan "Rp Nego".
+        function isNegoPrice(price) { return /nego/i.test(String(price || '')); }
+        function formatPriceLabel(price) { return isNegoPrice(price) ? 'Sesuai kesepakatan' : 'Rp ' + price; }
+        function formatStartPriceLabel(price) { return isNegoPrice(price) ? 'Sesuai kesepakatan' : 'Mulai Rp ' + price; }
+
         function triggerRender() {
             const activeCatEl = document.querySelector('.cat-tab.active');
             const activeCat = activeCatEl ? activeCatEl.dataset.cat : 'all';
@@ -3206,7 +3216,8 @@
                 const prod = products.find(p => p.id === item.prodId);
                 if (!prod) return;
 
-                const priceLabel = `Mulai Rp ${prod.startPrice}`;
+                const priceLabel = formatStartPriceLabel(prod.startPrice);
+                const heroPriceHtml = isNegoPrice(prod.startPrice) ? '<span class="hero-price-accent">Sesuai kesepakatan</span>' : 'Mulai <span class="hero-price-accent">Rp ' + prod.startPrice + '</span>';
 
                 const slide = document.createElement('div');
                 slide.className = `hero-slide ${index === 0 ? 'active' : ''}`;
@@ -3230,7 +3241,7 @@
                         <h2 class="hero-slide-title">${item.title}</h2>
                         <p class="hero-slide-desc">${item.desc}</p>
                         <div class="hero-price-highlight">
-                            <span class="hero-price-main">Mulai <span class="hero-price-accent">Rp ${prod.startPrice}</span></span>
+                            <span class="hero-price-main">${heroPriceHtml}</span>
                         </div>
                         <div class="hero-btn-group">
                             <button type="button" class="btn-hero-primary" onclick="openHeroProduct(${prod.id})">
@@ -3383,7 +3394,7 @@
                 priceRow.className = 'flex items-center justify-center gap-1.5';
                 const priceText = document.createElement('div');
                 priceText.className = 'prod-price';
-                priceText.textContent = `Mulai Rp ${p.startPrice}`;
+                priceText.textContent = formatStartPriceLabel(p.startPrice);
 
                 const arrowIcon = document.createElement('span');
                 arrowIcon.className = 'card-action-icon';
@@ -3454,7 +3465,8 @@
         function shareCurrentProduct() {
             if (!currentProd) return;
             const deepLink = `https://aryaarafiiarhmt.github.io/Catalog/?item=${currentProd.shortcut}`;
-            const shareText = `*${currentProd.name} — AFIAR STORE*\n\nTersedia paket mulai *Rp ${currentProd.startPrice}* • Transparan & Garansi S&K Berlaku.\n\nLihat rincian paket & cek stok di katalog resmi:\n${deepLink}\n\nBukti Transaksi & Testimoni: https://t.me/s/afiarstore`;
+            const sharePriceLine = isNegoPrice(currentProd.startPrice) ? 'Harga *sesuai kesepakatan* — bisa didiskusikan dulu.' : `Tersedia paket mulai *Rp ${currentProd.startPrice}*`;
+            const shareText = `*${currentProd.name} — AFIAR STORE*\n\n${sharePriceLine} • Transparan & Garansi S&K Berlaku.\n\nLihat rincian paket & cek stok di katalog resmi:\n${deepLink}\n\nBukti Transaksi & Testimoni: https://t.me/s/afiarstore`;
             copyTextSafe(shareText, `Tautan ${currentProd.name} berhasil disalin`);
             trackFunnelEvent('share_product', { 'item_name': currentProd.name });
         }
@@ -3521,7 +3533,7 @@
 
                 const vPrice = document.createElement('span');
                 vPrice.className = 'v-price';
-                vPrice.textContent = `Rp ${v.price}`;
+                vPrice.textContent = formatPriceLabel(v.price);
 
                 btn.appendChild(vName);
                 btn.appendChild(vPrice);
@@ -3577,7 +3589,7 @@
         function updateWaOrderLink() {
             if (!currentProd || !currentVariant) return;
 
-            const displayPrice = `Rp ${currentVariant.price}`;
+            const displayPrice = formatPriceLabel(currentVariant.price);
             document.getElementById('modalPrice').textContent = displayPrice;
 
             const msg = encodeURIComponent(`Halo Admin *AFIAR STORE*\nSaya ingin cek stok & memesan layanan berikut:\n\n• *Produk:* ${currentProd.name}\n• *Paket:* ${currentVariant.name}\n• *Harga:* ${displayPrice}\n\nApakah stoknya tersedia, Kak?`);
