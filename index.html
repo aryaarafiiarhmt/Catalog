@@ -1385,13 +1385,40 @@
                     <button type="button" onclick="handleAdminLogout()" class="text-rose-500 font-bold hover:underline shrink-0">Keluar</button>
                 </div>
 
-                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl themed-subbox">
-                    <button type="button" id="adminTabBtnAnalisa" onclick="switchAdminTab('analisa')" class="py-2 rounded-lg text-xs font-extrabold transition-all">📊 Analisa Web</button>
-                    <button type="button" id="adminTabBtnSurvei" onclick="switchAdminTab('survei')" class="py-2 rounded-lg text-xs font-extrabold transition-all">🎟️ Survei</button>
+                <div class="grid grid-cols-3 gap-1 p-1 rounded-xl themed-subbox">
+                    <button type="button" id="adminTabBtnAnalisa" onclick="switchAdminTab('analisa')" class="py-2 rounded-lg text-[11px] font-extrabold transition-all">📊 Analisa</button>
+                    <button type="button" id="adminTabBtnSurvei" onclick="switchAdminTab('survei')" class="py-2 rounded-lg text-[11px] font-extrabold transition-all">🎟️ Survei</button>
+                    <button type="button" id="adminTabBtnPengumuman" onclick="switchAdminTab('pengumuman')" class="py-2 rounded-lg text-[11px] font-extrabold transition-all">📢 Pengumuman</button>
                 </div>
 
                 <div id="adminTabAnalisa" class="hidden">
                     <div id="analyticsCard" class="space-y-3"></div>
+                </div>
+
+                <div id="adminTabPengumuman" class="hidden space-y-3">
+                    <div class="space-y-3 p-3 rounded-xl themed-subbox border" style="border-color: var(--border-color);">
+                        <div class="font-extrabold text-xs uppercase" style="color: var(--accent-cyan);">📢 Buat Pengumuman</div>
+                        <div>
+                            <label for="annFormTitle" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Judul:</label>
+                            <input type="text" id="annFormTitle" maxlength="80" placeholder="Contoh: Stok Netflix Bulanan kosong" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold">
+                        </div>
+                        <div>
+                            <label for="annFormBody" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Isi pengumuman:</label>
+                            <textarea id="annFormBody" maxlength="500" rows="3" placeholder="Contoh: Restock besok pagi. Sementara bisa order paket harian atau hubungi admin." class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold"></textarea>
+                        </div>
+                        <div>
+                            <label for="annFormType" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Jenis:</label>
+                            <select id="annFormType" class="w-full themed-input rounded-lg px-3 py-2 text-xs font-semibold">
+                                <option value="info">Info biasa (hanya di panel lonceng)</option>
+                                <option value="penting">Penting (banner di atas katalog + panel)</option>
+                            </select>
+                        </div>
+                        <button type="button" id="annPublishBtn" onclick="submitAnnouncementForm()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all disabled:opacity-50">Terbitkan Pengumuman</button>
+                    </div>
+                    <div class="space-y-2 p-3 rounded-xl themed-subbox border" style="border-color: var(--border-color);">
+                        <div class="font-extrabold text-xs uppercase" style="color: var(--accent-gold);">Pengumuman Terbit</div>
+                        <div id="adminAnnList" class="space-y-2 text-[11px]"></div>
+                    </div>
                 </div>
 
                 <div id="adminTabSurvei" class="space-y-4">
@@ -1513,6 +1540,10 @@
                     <h1 class="brand">AFIAR STORE</h1>
                 </div>
                 <div class="header-actions">
+                    <button type="button" id="annBellBtn" class="btn-theme-toggle" onclick="openAnnouncements()" title="Pengumuman AFIAR STORE" aria-label="Pengumuman" style="position: relative;">
+                        <span style="font-size: 15px; line-height: 1;">🔔</span>
+                        <span id="annBellDot" class="hidden" style="position: absolute; top: 2px; right: 2px; width: 9px; height: 9px; border-radius: 9999px; background: #e11d48; border: 2px solid var(--card-bg);"></span>
+                    </button>
                     <button type="button" id="themeToggleBtn" class="btn-theme-toggle" onclick="toggleTheme()" title="Ganti Mode Tampilan (Cerah / Gelap)" aria-label="Ganti Mode Tampilan">
                         <svg id="themeIconSun" class="w-4 h-4 text-amber-400 hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
                         <svg id="themeIconMoon" class="w-4 h-4 text-slate-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
@@ -1540,6 +1571,28 @@
             </div>
         </div>
     </header>
+
+    <!-- Banner pengumuman penting (diisi dari Firebase /announcements) -->
+    <div id="annBanner" class="hidden px-4 py-2.5 text-xs font-semibold border-b" style="background: var(--danger-soft, #fff1f2); border-color: var(--danger); color: var(--text-main);">
+        <div class="flex items-start gap-2 max-w-5xl mx-auto">
+            <span class="shrink-0">📢</span>
+            <div class="flex-1 min-w-0">
+                <span id="annBannerTitle" class="font-extrabold"></span>
+                <span id="annBannerBody"></span>
+            </div>
+            <button type="button" onclick="dismissAnnBanner()" aria-label="Tutup pengumuman" class="shrink-0 font-extrabold px-1" style="color: var(--text-muted);">&times;</button>
+        </div>
+    </div>
+
+    <!-- Panel Pengumuman -->
+    <div id="annPanel" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3" role="dialog" aria-modal="true" aria-labelledby="annPanelTitle">
+        <div class="themed-modal-card rounded-2xl p-5 max-w-lg w-full max-h-[90vh] overflow-y-auto relative shadow-2xl custom-scrollbar" style="border-color: var(--accent-gold);">
+            <button onclick="closeAnnouncements()" class="close-modal" aria-label="Tutup Pengumuman">&times;</button>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider mb-1 pr-8" style="color: var(--accent-gold);">🔔 Info AFIAR STORE</div>
+            <h3 id="annPanelTitle" class="font-extrabold text-base mb-3">Pengumuman</h3>
+            <div id="annPanelList" class="space-y-2.5"></div>
+        </div>
+    </div>
 
     <main class="app-shell">
         <!-- Hero Spotlight Carousel & Google Maps Style Review Summary -->
@@ -1796,11 +1849,14 @@
             window.__activeAdminTab = tab;
             const analisa = document.getElementById('adminTabAnalisa');
             const survei = document.getElementById('adminTabSurvei');
+            const pengumuman = document.getElementById('adminTabPengumuman');
             const btnA = document.getElementById('adminTabBtnAnalisa');
             const btnS = document.getElementById('adminTabBtnSurvei');
+            const btnP = document.getElementById('adminTabBtnPengumuman');
             if (analisa) analisa.classList.toggle('hidden', tab !== 'analisa');
             if (survei) survei.classList.toggle('hidden', tab !== 'survei');
-            [[btnA, tab === 'analisa'], [btnS, tab === 'survei']].forEach(([btn, on]) => {
+            if (pengumuman) pengumuman.classList.toggle('hidden', tab !== 'pengumuman');
+            [[btnA, tab === 'analisa'], [btnS, tab === 'survei'], [btnP, tab === 'pengumuman']].forEach(([btn, on]) => {
                 if (!btn) return;
                 btn.style.background = on ? '#0284c7' : 'transparent';
                 btn.style.color = on ? '#ffffff' : 'var(--text-muted)';
@@ -1808,6 +1864,7 @@
             if (tab === 'analisa' && typeof window.loadAnalyticsData === 'function') {
                 window.loadAnalyticsData();
             }
+            if (tab === 'pengumuman') renderAdminAnnouncements();
         }
 
         function openAdminSurveyGen(tab) {
@@ -2410,6 +2467,363 @@
             return maskPhoneNumber(t);
         }
 
+        /* =========================================================
+         * PENGUMUMAN TOKO + LIKE/DISLIKE & KOMENTAR ULASAN PUBLIK
+         * Data dari Firebase (module script mengisi cache window.__*).
+         * ========================================================= */
+        window.__announcements = [];
+        window.__announcementsAll = [];
+        window.__reviewReactions = {};
+        window.__reviewComments = {};
+
+        function annTimeAgo(ts) {
+            const diff = Date.now() - (Number(ts) || 0);
+            if (diff < 60000) return 'baru saja';
+            if (diff < 3600000) return Math.floor(diff / 60000) + ' menit lalu';
+            if (diff < 86400000) return Math.floor(diff / 3600000) + ' jam lalu';
+            if (diff < 604800000) return Math.floor(diff / 86400000) + ' hari lalu';
+            return new Date(ts).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        function renderAnnouncements() {
+            const list = Array.isArray(window.__announcements) ? window.__announcements : [];
+            const seen = Number(localStorage.getItem('afiar_ann_seen') || 0);
+            const dot = document.getElementById('annBellDot');
+            if (dot) dot.classList.toggle('hidden', !list.some(a => (a.ts || 0) > seen));
+
+            const banner = document.getElementById('annBanner');
+            const dismissed = localStorage.getItem('afiar_ann_dismissed') || '';
+            const important = list.find(a => a.type === 'penting');
+            if (banner) {
+                if (important && important.id !== dismissed) {
+                    document.getElementById('annBannerTitle').textContent = important.title + ' — ';
+                    document.getElementById('annBannerBody').textContent = important.body;
+                    banner.dataset.annId = important.id;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            }
+
+            const panelList = document.getElementById('annPanelList');
+            if (panelList) {
+                panelList.textContent = '';
+                if (!list.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-center text-xs py-6';
+                    empty.style.color = 'var(--text-muted)';
+                    empty.textContent = 'Belum ada pengumuman. Info stok, promo, dan kabar toko akan tampil di sini.';
+                    panelList.appendChild(empty);
+                }
+                list.forEach(a => {
+                    const box = document.createElement('div');
+                    box.className = 'p-3 rounded-xl themed-subbox border';
+                    box.style.borderColor = a.type === 'penting' ? 'var(--danger)' : 'var(--border-color)';
+                    const head = document.createElement('div');
+                    head.className = 'flex items-center justify-between gap-2';
+                    const title = document.createElement('div');
+                    title.className = 'text-xs font-extrabold';
+                    title.textContent = (a.type === 'penting' ? '📢 ' : 'ℹ️ ') + (a.title || 'Pengumuman');
+                    const time = document.createElement('div');
+                    time.className = 'text-[10px] shrink-0';
+                    time.style.color = 'var(--text-muted)';
+                    time.textContent = annTimeAgo(a.ts);
+                    head.appendChild(title); head.appendChild(time);
+                    const body = document.createElement('p');
+                    body.className = 'text-[11px] leading-relaxed mt-1';
+                    body.style.color = 'var(--text-secondary)';
+                    body.textContent = a.body || '';
+                    box.appendChild(head); box.appendChild(body);
+                    panelList.appendChild(box);
+                });
+            }
+        }
+
+        function openAnnouncements() {
+            renderAnnouncements();
+            const panel = document.getElementById('annPanel');
+            if (panel) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
+            const list = Array.isArray(window.__announcements) ? window.__announcements : [];
+            const maxTs = list.reduce((m, a) => Math.max(m, a.ts || 0), 0);
+            if (maxTs) localStorage.setItem('afiar_ann_seen', String(maxTs));
+            const dot = document.getElementById('annBellDot');
+            if (dot) dot.classList.add('hidden');
+        }
+
+        function closeAnnouncements() {
+            const panel = document.getElementById('annPanel');
+            if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
+        }
+
+        function dismissAnnBanner() {
+            const banner = document.getElementById('annBanner');
+            if (banner && banner.dataset.annId) localStorage.setItem('afiar_ann_dismissed', banner.dataset.annId);
+            if (banner) banner.classList.add('hidden');
+        }
+
+        function renderAdminAnnouncements() {
+            const wrap = document.getElementById('adminAnnList');
+            if (!wrap) return;
+            const all = Array.isArray(window.__announcementsAll) ? window.__announcementsAll : [];
+            wrap.textContent = '';
+            if (!all.length) {
+                const empty = document.createElement('div');
+                empty.className = 'text-center py-3';
+                empty.style.color = 'var(--text-muted)';
+                empty.textContent = 'Belum ada pengumuman terbit.';
+                wrap.appendChild(empty);
+                return;
+            }
+            all.forEach(a => {
+                const row = document.createElement('div');
+                row.className = 'p-2.5 rounded-lg themed-subbox';
+                row.style.opacity = a.active === false ? '0.55' : '1';
+                const title = document.createElement('div');
+                title.className = 'font-extrabold text-[11px]';
+                title.textContent = (a.type === 'penting' ? '📢 ' : 'ℹ️ ') + (a.title || 'Pengumuman') + (a.active === false ? ' (nonaktif)' : '');
+                const meta = document.createElement('div');
+                meta.className = 'text-[10px]';
+                meta.style.color = 'var(--text-muted)';
+                meta.textContent = annTimeAgo(a.ts) + ' • ' + (a.body || '');
+                const actions = document.createElement('div');
+                actions.className = 'flex gap-3 mt-1.5';
+                const toggleBtn = document.createElement('button');
+                toggleBtn.type = 'button';
+                toggleBtn.className = 'text-[10px] font-bold underline';
+                toggleBtn.style.color = 'var(--accent-cyan)';
+                toggleBtn.textContent = a.active === false ? 'Aktifkan' : 'Nonaktifkan';
+                toggleBtn.addEventListener('click', async () => {
+                    if (typeof window.toggleAnnouncement === 'function') await window.toggleAnnouncement(a.id, a.active === false);
+                });
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.className = 'text-[10px] font-bold underline';
+                delBtn.style.color = 'var(--danger)';
+                delBtn.textContent = 'Hapus';
+                delBtn.addEventListener('click', async () => {
+                    if (typeof window.deleteAnnouncement === 'function') await window.deleteAnnouncement(a.id);
+                });
+                actions.appendChild(toggleBtn); actions.appendChild(delBtn);
+                row.appendChild(title); row.appendChild(meta); row.appendChild(actions);
+                wrap.appendChild(row);
+            });
+        }
+
+        async function submitAnnouncementForm() {
+            const titleEl = document.getElementById('annFormTitle');
+            const bodyEl = document.getElementById('annFormBody');
+            const typeEl = document.getElementById('annFormType');
+            const btn = document.getElementById('annPublishBtn');
+            const title = (titleEl.value || '').trim();
+            const body = (bodyEl.value || '').trim();
+            if (!title || !body) { showAdminError('Judul dan isi pengumuman wajib diisi.'); return; }
+            if (typeof window.publishAnnouncement !== 'function') { showAdminError('Koneksi Firebase belum siap, coba lagi sebentar.'); return; }
+            btn.disabled = true;
+            try {
+                await window.publishAnnouncement(title, body, typeEl.value === 'penting' ? 'penting' : 'info');
+                titleEl.value = ''; bodyEl.value = ''; typeEl.value = 'info';
+                showAdminError('');
+                if (typeof showToast === 'function') showToast('Pengumuman diterbitkan 📢');
+            } catch (err) {
+                showAdminError('Gagal menerbitkan pengumuman: ' + (err && err.message ? err.message : 'kendala jaringan/izin'));
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function getMyReviewVotes() {
+            try { return JSON.parse(localStorage.getItem('afiar_review_votes') || '{}'); } catch (e) { return {}; }
+        }
+
+        function refreshReactionCounts(rid) {
+            const counts = (window.__reviewReactions && window.__reviewReactions[rid]) || { like: 0, dislike: 0 };
+            const myVote = getMyReviewVotes()[rid] || '';
+            document.querySelectorAll('[data-like-count="' + rid + '"]').forEach(el => { el.textContent = counts.like || 0; });
+            document.querySelectorAll('[data-dislike-count="' + rid + '"]').forEach(el => { el.textContent = counts.dislike || 0; });
+            document.querySelectorAll('[data-vote-btn="' + rid + '"]').forEach(btn => {
+                const on = btn.dataset.kind === myVote;
+                btn.style.background = on ? 'var(--accent-cyan-soft, rgba(2,132,199,0.15))' : 'transparent';
+                btn.style.borderColor = on ? 'var(--accent-cyan)' : 'var(--border-color)';
+                btn.style.fontWeight = on ? '800' : '600';
+            });
+            const commentCount = window.__reviewComments && window.__reviewComments[rid]
+                ? Object.keys(window.__reviewComments[rid]).length : 0;
+            document.querySelectorAll('[data-comment-count="' + rid + '"]').forEach(el => { el.textContent = commentCount; });
+        }
+
+        function handleReviewVote(rid, kind) {
+            const votes = getMyReviewVotes();
+            const prev = votes[rid] || '';
+            let dLike = 0, dDislike = 0;
+            if (prev === kind) {
+                delete votes[rid];
+                if (kind === 'like') dLike = -1; else dDislike = -1;
+            } else {
+                if (prev === 'like') dLike = -1;
+                if (prev === 'dislike') dDislike = -1;
+                if (kind === 'like') dLike += 1; else dDislike += 1;
+                votes[rid] = kind;
+            }
+            localStorage.setItem('afiar_review_votes', JSON.stringify(votes));
+            const cache = window.__reviewReactions[rid] || { like: 0, dislike: 0 };
+            cache.like = Math.max(0, (cache.like || 0) + dLike);
+            cache.dislike = Math.max(0, (cache.dislike || 0) + dDislike);
+            window.__reviewReactions[rid] = cache;
+            refreshReactionCounts(rid);
+            if (typeof window.applyReviewReaction === 'function') window.applyReviewReaction(rid, dLike, dDislike);
+        }
+
+        function renderReviewCommentList(rid) {
+            const commentsObj = (window.__reviewComments && window.__reviewComments[rid]) || {};
+            const comments = Object.entries(commentsObj)
+                .map(([cid, c]) => ({ cid, name: c.name, text: c.text, ts: c.ts }))
+                .sort((a, b) => (a.ts || 0) - (b.ts || 0));
+            const isAdmin = typeof window.isCurrentUserAuthorizedAdmin === 'function' && window.isCurrentUserAuthorizedAdmin();
+            document.querySelectorAll('[data-comment-list="' + rid + '"]').forEach(listEl => {
+                listEl.textContent = '';
+                if (!comments.length) {
+                    const empty = document.createElement('div');
+                    empty.className = 'text-[11px] py-1';
+                    empty.style.color = 'var(--text-muted)';
+                    empty.textContent = 'Belum ada komentar. Jadilah yang pertama berkomentar.';
+                    listEl.appendChild(empty);
+                    return;
+                }
+                comments.forEach(c => {
+                    const row = document.createElement('div');
+                    row.className = 'py-1.5 border-b last:border-b-0';
+                    row.style.borderColor = 'var(--border-color)';
+                    const head = document.createElement('div');
+                    head.className = 'flex items-center justify-between gap-2';
+                    const nameEl = document.createElement('span');
+                    nameEl.className = 'text-[11px] font-extrabold';
+                    nameEl.textContent = c.name || 'Pengunjung';
+                    const meta = document.createElement('span');
+                    meta.className = 'text-[10px] shrink-0';
+                    meta.style.color = 'var(--text-muted)';
+                    meta.textContent = annTimeAgo(c.ts);
+                    head.appendChild(nameEl); head.appendChild(meta);
+                    const textEl = document.createElement('p');
+                    textEl.className = 'text-[11px] leading-relaxed';
+                    textEl.style.color = 'var(--text-secondary)';
+                    textEl.textContent = c.text || '';
+                    row.appendChild(head); row.appendChild(textEl);
+                    if (isAdmin) {
+                        const delBtn = document.createElement('button');
+                        delBtn.type = 'button';
+                        delBtn.className = 'text-[10px] font-bold underline mt-0.5';
+                        delBtn.style.color = 'var(--danger)';
+                        delBtn.textContent = 'Hapus komentar (admin)';
+                        delBtn.addEventListener('click', async () => {
+                            if (typeof window.deleteReviewComment === 'function') await window.deleteReviewComment(rid, c.cid);
+                        });
+                        row.appendChild(delBtn);
+                    }
+                    listEl.appendChild(row);
+                });
+            });
+            refreshReactionCounts(rid);
+        }
+
+        async function submitReviewComment(rid, nameInput, textInput, btn) {
+            const text = (textInput.value || '').trim();
+            if (!text) return;
+            const last = Number(localStorage.getItem('afiar_comment_last') || 0);
+            if (Date.now() - last < 30000) {
+                if (typeof showToast === 'function') showToast('Tunggu sebentar sebelum berkomentar lagi ya');
+                return;
+            }
+            if (typeof window.postReviewComment !== 'function') return;
+            btn.disabled = true;
+            try {
+                await window.postReviewComment(rid, (nameInput.value || '').trim(), text);
+                localStorage.setItem('afiar_comment_last', String(Date.now()));
+                textInput.value = '';
+            } catch (err) {
+                if (typeof showToast === 'function') showToast('Gagal mengirim komentar, coba lagi');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        function buildReviewSocialFooter(rid) {
+            const wrap = document.createElement('div');
+            wrap.className = 'pt-2 mt-1 border-t';
+            wrap.style.borderColor = 'var(--border-color)';
+
+            const row = document.createElement('div');
+            row.className = 'flex items-center gap-2';
+            const mkBtn = (kind, emoji, countAttr) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.dataset.voteBtn = rid;
+                btn.dataset.kind = kind;
+                btn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] transition-all';
+                btn.style.border = '1px solid var(--border-color)';
+                btn.style.color = 'var(--text-secondary)';
+                const em = document.createElement('span'); em.textContent = emoji;
+                const cnt = document.createElement('span');
+                cnt.setAttribute(countAttr, rid);
+                cnt.className = 'font-extrabold';
+                cnt.textContent = '0';
+                btn.appendChild(em); btn.appendChild(cnt);
+                btn.addEventListener('click', () => handleReviewVote(rid, kind));
+                return btn;
+            };
+            row.appendChild(mkBtn('like', '👍', 'data-like-count'));
+            row.appendChild(mkBtn('dislike', '👎', 'data-dislike-count'));
+
+            const commentBtn = document.createElement('button');
+            commentBtn.type = 'button';
+            commentBtn.className = 'flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold transition-all';
+            commentBtn.style.border = '1px solid var(--border-color)';
+            commentBtn.style.color = 'var(--text-secondary)';
+            const cEm = document.createElement('span'); cEm.textContent = '💬 Komentar';
+            const cCnt = document.createElement('span');
+            cCnt.setAttribute('data-comment-count', rid);
+            cCnt.className = 'font-extrabold';
+            cCnt.textContent = '0';
+            commentBtn.appendChild(cEm); commentBtn.appendChild(cCnt);
+            row.appendChild(commentBtn);
+            wrap.appendChild(row);
+
+            const section = document.createElement('div');
+            section.className = 'hidden mt-2';
+            const list = document.createElement('div');
+            list.setAttribute('data-comment-list', rid);
+            section.appendChild(list);
+
+            const form = document.createElement('div');
+            form.className = 'mt-2 space-y-1.5';
+            const nameInput = document.createElement('input');
+            nameInput.type = 'text';
+            nameInput.maxLength = 30;
+            nameInput.placeholder = 'Nama (opsional)';
+            nameInput.className = 'w-full themed-input rounded-lg px-2.5 py-1.5 text-[11px] font-semibold';
+            const textInput = document.createElement('textarea');
+            textInput.maxLength = 300;
+            textInput.rows = 2;
+            textInput.placeholder = 'Tulis komentar publik...';
+            textInput.className = 'w-full themed-input rounded-lg px-2.5 py-1.5 text-[11px] font-semibold';
+            const sendBtn = document.createElement('button');
+            sendBtn.type = 'button';
+            sendBtn.className = 'px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] rounded-lg transition-all disabled:opacity-50';
+            sendBtn.textContent = 'Kirim Komentar';
+            sendBtn.addEventListener('click', () => submitReviewComment(rid, nameInput, textInput, sendBtn));
+            form.appendChild(nameInput); form.appendChild(textInput); form.appendChild(sendBtn);
+            section.appendChild(form);
+            wrap.appendChild(section);
+
+            commentBtn.addEventListener('click', () => {
+                const opening = section.classList.contains('hidden');
+                section.classList.toggle('hidden');
+                if (opening) renderReviewCommentList(rid);
+            });
+
+            setTimeout(() => refreshReactionCounts(rid), 0);
+            return wrap;
+        }
+
         function createSafeReviewCardElement(item) {
             const card = document.createElement('article');
             card.className = 'gmaps-review-card';
@@ -2511,6 +2925,9 @@
                 noteEl.textContent = String(item.note).trim();
                 card.appendChild(noteEl);
             }
+
+            const reviewId = String(item.ticketId || '').replace(/[^A-Za-z0-9_-]/g, '');
+            if (reviewId) card.appendChild(buildReviewSocialFooter(reviewId));
 
             return card;
         }
@@ -4812,6 +5229,88 @@
             runTransaction(itemRef, (currentViews) => {
                 return (currentViews || 0) + 1;
             });
+        };
+
+        /* =========================================================
+         * PENGUMUMAN TOKO (/announcements) + REAKSI & KOMENTAR ULASAN
+         * Baca publik; tulis pengumuman khusus admin; reaksi/komentar
+         * publik terbatas (lihat Firebase Rules).
+         * ========================================================= */
+        onValue(ref(db, 'announcements'), (snapshot) => {
+            const data = snapshot.val() || {};
+            const all = Object.entries(data)
+                .map(([id, v]) => Object.assign({ id }, v))
+                .sort((a, b) => (b.ts || 0) - (a.ts || 0));
+            window.__announcementsAll = all;
+            window.__announcements = all.filter(a => a.active !== false);
+            if (typeof window.renderAnnouncements === 'function') window.renderAnnouncements();
+            if (typeof window.renderAdminAnnouncements === 'function') window.renderAdminAnnouncements();
+        }, () => {});
+
+        window.publishAnnouncement = async function(title, body, type) {
+            if (!window.isCurrentUserAuthorizedAdmin()) throw new Error("Hanya admin yang dapat menerbitkan pengumuman.");
+            await push(ref(db, 'announcements'), {
+                title: String(title).slice(0, 80),
+                body: String(body).slice(0, 500),
+                type: type === 'penting' ? 'penting' : 'info',
+                ts: Date.now(),
+                active: true
+            });
+        };
+
+        window.toggleAnnouncement = async function(id, active) {
+            if (!window.isCurrentUserAuthorizedAdmin()) return;
+            await update(ref(db, 'announcements/' + id), { active: !!active });
+        };
+
+        window.deleteAnnouncement = async function(id) {
+            if (!window.isCurrentUserAuthorizedAdmin()) return;
+            await update(ref(db), { ['announcements/' + id]: null });
+        };
+
+        onValue(ref(db, 'review_reactions'), (snapshot) => {
+            window.__reviewReactions = snapshot.val() || {};
+            if (typeof window.refreshReactionCounts === 'function') {
+                const rids = new Set();
+                document.querySelectorAll('[data-like-count]').forEach(el => rids.add(el.getAttribute('data-like-count')));
+                rids.forEach(rid => window.refreshReactionCounts(rid));
+            }
+        }, () => {});
+
+        onValue(ref(db, 'review_comments'), (snapshot) => {
+            window.__reviewComments = snapshot.val() || {};
+            if (typeof window.renderReviewCommentList === 'function') {
+                const rids = new Set();
+                document.querySelectorAll('[data-comment-list]').forEach(el => rids.add(el.getAttribute('data-comment-list')));
+                rids.forEach(rid => window.renderReviewCommentList(rid));
+            }
+        }, () => {});
+
+        window.applyReviewReaction = function(rid, dLike, dDislike) {
+            const cleanId = String(rid).replace(/[^A-Za-z0-9_-]/g, '');
+            if (!cleanId) return;
+            runTransaction(ref(db, 'review_reactions/' + cleanId), (cur) => {
+                const c = cur || { like: 0, dislike: 0 };
+                return {
+                    like: Math.max(0, (c.like || 0) + dLike),
+                    dislike: Math.max(0, (c.dislike || 0) + dDislike)
+                };
+            }).catch(() => {});
+        };
+
+        window.postReviewComment = async function(rid, name, text) {
+            const cleanId = String(rid).replace(/[^A-Za-z0-9_-]/g, '');
+            if (!cleanId) throw new Error("Ulasan tidak valid.");
+            await push(ref(db, 'review_comments/' + cleanId), {
+                name: (String(name || '').trim().slice(0, 30)) || 'Pengunjung',
+                text: String(text || '').trim().slice(0, 300),
+                ts: Date.now()
+            });
+        };
+
+        window.deleteReviewComment = async function(rid, cid) {
+            if (!window.isCurrentUserAuthorizedAdmin()) return;
+            await update(ref(db), { ['review_comments/' + rid + '/' + cid]: null });
         };
 
         /* =========================================================
