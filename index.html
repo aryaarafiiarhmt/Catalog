@@ -1323,6 +1323,46 @@
             font-weight: 800;
         }
         #annBanner { border-bottom: 2.5px solid var(--ink) !important; }
+
+        /* ===== MENU BAWAH MOBILE ===== */
+        #bottomNav { display: none; }
+        @media (max-width: 639px) {
+            body { padding-bottom: 96px; }
+            .floating-cs { display: none !important; }
+            #bottomNav {
+                display: grid;
+                grid-template-columns: repeat(5, 1fr);
+                position: fixed;
+                left: 10px; right: 10px;
+                bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+                z-index: 90;
+                background: var(--card-bg);
+                border: 2.5px solid var(--ink);
+                border-radius: 18px;
+                box-shadow: 4px 4px 0 var(--ink);
+                padding: 6px 4px;
+            }
+            .bnav-item {
+                display: flex; flex-direction: column; align-items: center; gap: 2px;
+                background: none; border: none; cursor: pointer;
+                color: var(--text-main); text-decoration: none;
+                font-size: 10px; font-weight: 800; padding: 2px 0;
+            }
+            .bnav-icon { font-size: 18px; line-height: 1.15; }
+            .bnav-label { padding: 1px 8px; border-radius: 999px; }
+            .bnav-item.active .bnav-label { background: var(--pop-yellow); color: #16130E; border: 1.5px solid var(--ink); }
+            .bnav-wa .bnav-icon {
+                background: var(--pop-green);
+                border: 2.5px solid var(--ink);
+                border-radius: 999px;
+                width: 46px; height: 46px;
+                display: flex; align-items: center; justify-content: center;
+                font-size: 21px;
+                margin-top: -20px;
+                box-shadow: 3px 3px 0 var(--ink);
+            }
+            .bnav-wa:active .bnav-icon { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+        }
     </style>
 </head>
 
@@ -1969,6 +2009,25 @@
         <span>Cek Stok / Pesan via WA</span>
     </a>
 
+    <!-- Menu Bawah Mobile -->
+    <nav id="bottomNav" aria-label="Menu utama">
+        <button type="button" class="bnav-item active" data-bnav="beranda" onclick="bottomNavGo('beranda')">
+            <span class="bnav-icon">🏠</span><span class="bnav-label">Beranda</span>
+        </button>
+        <button type="button" class="bnav-item" data-bnav="kategori" onclick="bottomNavGo('kategori')">
+            <span class="bnav-icon">🗂️</span><span class="bnav-label">Kategori</span>
+        </button>
+        <a class="bnav-item bnav-wa" href="https://wa.me/62882006216644?text=Halo%20Admin%20*AFIAR%20STORE*%2C%20saya%20ingin%20cek%20stok%20layanan%20di%20katalog." target="_blank" rel="noopener noreferrer" onclick="trackFunnelEvent('click_floating_cs')" aria-label="Pesan via WhatsApp">
+            <span class="bnav-icon">💬</span><span class="bnav-label">Pesan</span>
+        </a>
+        <a class="bnav-item" data-bnav="testimoni" href="https://t.me/s/afiarstore" target="_blank" rel="noopener noreferrer">
+            <span class="bnav-icon">⭐</span><span class="bnav-label">Testimoni</span>
+        </a>
+        <button type="button" class="bnav-item" data-bnav="panduan" onclick="bottomNavGo('panduan')">
+            <span class="bnav-icon">📖</span><span class="bnav-label">Panduan</span>
+        </button>
+    </nav>
+
     <!-- Bottom Sheet Modal (Product Details) -->
     <div id="bottomSheet" class="modal-overlay" onclick="if(event.target === this) closeModal()" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
         <div class="modal-sheet">
@@ -2559,6 +2618,22 @@
                 if (toastMessage) showToast(toastMessage);
             } catch (err) {
                 showToast("Gagal menyalin teks secara otomatis");
+            }
+        }
+
+        function bottomNavGo(target) {
+            document.querySelectorAll('#bottomNav .bnav-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.bnav === target);
+            });
+            if (target === 'beranda') {
+                const allTab = document.querySelector('.cat-tab[data-cat="all"]');
+                if (allTab && typeof filterCat === 'function') filterCat('all', allTab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else if (target === 'kategori') {
+                const menu = document.getElementById('catMenu');
+                if (menu) menu.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else if (target === 'panduan') {
+                openWelcomePopup(true);
             }
         }
 
