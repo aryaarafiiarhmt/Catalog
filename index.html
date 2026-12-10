@@ -1837,13 +1837,13 @@
                         <svg id="themeIconMoon" class="w-4 h-4 text-slate-700" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
                     </button>
 
-                    <a href="https://t.me/s/afiarstore" target="_blank" rel="noopener noreferrer" class="btn-top-link desktop-only-link" title="Lihat Bukti Transaksi Pelanggan di Telegram">Testimoni ↗</a>
+                    <button type="button" class="btn-top-link desktop-only-link" onclick="openTestimoni()" title="Lihat Bukti Transaksi Pelanggan">Testimoni</button>
                     <button type="button" class="btn-top-link desktop-only-link" onclick="openWelcomePopup(true)">Panduan</button>
                 </div>
             </div>
 
             <div class="header-subnav">
-                <a href="https://t.me/s/afiarstore" target="_blank" rel="noopener noreferrer" class="btn-top-link"><span>📢 Testimoni Tele ↗</span></a>
+                <button type="button" class="btn-top-link" onclick="openTestimoni()"><span>📢 Testimoni Tele</span></button>
                 <a href="https://whatsapp.com/channel/0029VbENBAO4Spk7tuXdFQ3i" target="_blank" rel="noopener noreferrer" class="btn-top-link"><span>📢 Testimoni WA ↗</span></a>
                 <button type="button" class="btn-top-link" onclick="openWelcomePopup(true)"><span>📖 Panduan Order</span></button>
             </div>
@@ -1878,6 +1878,18 @@
             <div class="text-[10px] font-extrabold uppercase tracking-wider mb-1 pr-8" style="color: var(--accent-gold);">🔔 Info AFIAR STORE</div>
             <h3 id="annPanelTitle" class="font-extrabold text-base mb-3">Pengumuman</h3>
             <div id="annPanelList" class="space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- Panel Preview Testimoni Telegram -->
+    <div id="testimoniPanel" class="fixed inset-0 z-[9999] hidden items-center justify-center bg-black/80 backdrop-blur-sm p-3" role="dialog" aria-modal="true" aria-labelledby="testimoniPanelTitle">
+        <div class="themed-modal-card rounded-2xl p-5 max-w-lg w-full max-h-[90vh] overflow-y-auto relative shadow-2xl custom-scrollbar">
+            <button onclick="closeTestimoni()" class="close-modal" aria-label="Tutup Testimoni">&times;</button>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider mb-1 pr-8" style="color: var(--accent-cyan);">⭐ Bukti Transaksi</div>
+            <h3 id="testimoniPanelTitle" class="font-extrabold text-base mb-1">Testimoni AFIAR STORE</h3>
+            <p class="text-[11px] mb-3" style="color: var(--text-muted);">Preview langsung dari channel Telegram @afiarstore, terbaru di atas.</p>
+            <div id="testimoniList" class="space-y-3"></div>
+            <a href="https://t.me/s/afiarstore" target="_blank" rel="noopener noreferrer" class="block text-center text-xs font-extrabold mt-4 py-2.5" style="border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); background: var(--pop-cyan); color: #16130E; text-decoration: none;">Buka Channel Telegram ↗</a>
         </div>
     </div>
 
@@ -2020,9 +2032,9 @@
         <a class="bnav-item bnav-wa" href="https://wa.me/62882006216644?text=Halo%20Admin%20*AFIAR%20STORE*%2C%20saya%20ingin%20cek%20stok%20layanan%20di%20katalog." target="_blank" rel="noopener noreferrer" onclick="trackFunnelEvent('click_floating_cs')" aria-label="Pesan via WhatsApp">
             <span class="bnav-icon">💬</span><span class="bnav-label">Pesan</span>
         </a>
-        <a class="bnav-item" data-bnav="testimoni" href="https://t.me/s/afiarstore" target="_blank" rel="noopener noreferrer">
+        <button type="button" class="bnav-item" data-bnav="testimoni" onclick="openTestimoni()">
             <span class="bnav-icon">⭐</span><span class="bnav-label">Testimoni</span>
-        </a>
+        </button>
         <button type="button" class="bnav-item" data-bnav="panduan" onclick="bottomNavGo('panduan')">
             <span class="bnav-icon">📖</span><span class="bnav-label">Panduan</span>
         </button>
@@ -2912,6 +2924,107 @@
                     panelList.appendChild(box);
                 });
             }
+        }
+
+        let testimoniCache = null;
+
+        function formatTestimoniDate(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            if (isNaN(d)) return '';
+            return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        async function openTestimoni() {
+            const panel = document.getElementById('testimoniPanel');
+            const list = document.getElementById('testimoniList');
+            if (!panel || !list) return;
+            panel.classList.remove('hidden');
+            panel.classList.add('flex');
+            document.querySelectorAll('#bottomNav .bnav-item').forEach(el => {
+                el.classList.toggle('active', el.dataset.bnav === 'testimoni');
+            });
+            if (testimoniCache) { renderTestimoniPosts(testimoniCache); return; }
+            list.textContent = '';
+            const loading = document.createElement('div');
+            loading.className = 'text-center text-xs py-8 font-bold';
+            loading.style.color = 'var(--text-muted)';
+            loading.textContent = 'Memuat testimoni terbaru…';
+            list.appendChild(loading);
+            try {
+                const res = await fetch('https://afiar-testimoni.afiar-bot.workers.dev');
+                const data = await res.json();
+                if (!data || !Array.isArray(data.posts) || !data.posts.length) throw new Error('kosong');
+                testimoniCache = data.posts;
+                renderTestimoniPosts(data.posts);
+            } catch (e) {
+                list.textContent = '';
+                const err = document.createElement('div');
+                err.className = 'text-center text-xs py-8 font-bold';
+                err.style.color = 'var(--text-muted)';
+                err.textContent = 'Preview lagi tidak bisa dimuat. Buka channel Telegram-nya langsung lewat tombol di bawah ya.';
+                list.appendChild(err);
+            }
+        }
+
+        function renderTestimoniPosts(posts) {
+            const list = document.getElementById('testimoniList');
+            if (!list) return;
+            list.textContent = '';
+            posts.forEach(post => {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-xl themed-subbox border';
+                card.style.border = '2px solid var(--ink)';
+                card.style.boxShadow = '3px 3px 0 var(--ink)';
+                if (post.photos && post.photos.length) {
+                    const grid = document.createElement('div');
+                    grid.style.display = 'grid';
+                    grid.style.gridTemplateColumns = post.photos.length === 1 ? '1fr' : 'repeat(2, 1fr)';
+                    grid.style.gap = '6px';
+                    post.photos.slice(0, 4).forEach(src => {
+                        const img = document.createElement('img');
+                        img.src = src;
+                        img.alt = 'Bukti transaksi AFIAR STORE';
+                        img.loading = 'lazy';
+                        img.style.width = '100%';
+                        img.style.height = post.photos.length === 1 ? 'auto' : '130px';
+                        img.style.objectFit = 'cover';
+                        img.style.borderRadius = '10px';
+                        img.style.border = '2px solid var(--ink)';
+                        grid.appendChild(img);
+                    });
+                    card.appendChild(grid);
+                }
+                if (post.text) {
+                    const text = document.createElement('p');
+                    text.className = 'text-xs font-semibold mt-2';
+                    text.style.whiteSpace = 'pre-line';
+                    text.style.color = 'var(--text-main)';
+                    text.textContent = post.text;
+                    card.appendChild(text);
+                }
+                const meta = document.createElement('div');
+                meta.className = 'flex items-center justify-between mt-2';
+                const date = document.createElement('span');
+                date.className = 'text-[10px] font-bold';
+                date.style.color = 'var(--text-muted)';
+                date.textContent = formatTestimoniDate(post.date);
+                const link = document.createElement('a');
+                link.href = post.url;
+                link.target = '_blank';
+                link.rel = 'noopener noreferrer';
+                link.className = 'text-[10px] font-extrabold';
+                link.style.color = 'var(--accent-cyan)';
+                link.textContent = 'Lihat di Telegram ↗';
+                meta.appendChild(date); meta.appendChild(link);
+                card.appendChild(meta);
+                list.appendChild(card);
+            });
+        }
+
+        function closeTestimoni() {
+            const panel = document.getElementById('testimoniPanel');
+            if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
         }
 
         function openAnnouncements() {
