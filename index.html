@@ -2133,6 +2133,46 @@
             window.open('https://wa.me/?text=' + encodeURIComponent(preview.value), '_blank');
         }
 
+        /* Sesi admin & panel #payment: 5 menit tanpa aktivitas -> logout/tutup.
+           Aktivitas (klik, ketik, sentuh) mengulang hitungan dari awal. */
+        let adminIdleTimer = null;
+        let adminSessionWatching = false;
+        const ADMIN_IDLE_MS = 5 * 60 * 1000;
+
+        function startAdminIdleTimer() {
+            adminSessionWatching = true;
+            clearTimeout(adminIdleTimer);
+            adminIdleTimer = setTimeout(handleAdminIdleTimeout, ADMIN_IDLE_MS);
+        }
+
+        function stopAdminIdleTimer() {
+            adminSessionWatching = false;
+            clearTimeout(adminIdleTimer);
+            adminIdleTimer = null;
+        }
+
+        async function handleAdminIdleTimeout() {
+            stopAdminIdleTimer();
+            const paymentModal = document.getElementById('paymentGenModal');
+            if (paymentModal && !paymentModal.classList.contains('hidden')) {
+                closePaymentGen();
+                if (typeof showToast === 'function') showToast('Panel pembayaran tertutup (5 menit tidak aktif).');
+            }
+            if (typeof window.isCurrentUserAuthorizedAdmin === 'function' && window.isCurrentUserAuthorizedAdmin()) {
+                if (typeof window.signOutAdminFromFirebase === 'function') {
+                    await window.signOutAdminFromFirebase();
+                }
+                showAdminError('Sesi admin berakhir karena 5 menit tidak aktif. Silakan masuk lagi.');
+                if (typeof showToast === 'function') showToast('Sesi admin berakhir (5 menit tidak aktif).');
+            }
+        }
+
+        ['click', 'keydown', 'touchstart', 'input'].forEach(evt => {
+            document.addEventListener(evt, () => {
+                if (adminSessionWatching) startAdminIdleTimer();
+            }, { passive: true });
+        });
+
         function openPaymentGen() {
             paymentPopulateProducts();
             const prodSel = document.getElementById('payGenProd');
@@ -2148,6 +2188,7 @@
             modalEl.classList.remove('hidden');
             modalEl.classList.add('flex');
             document.body.style.overflow = 'hidden';
+            startAdminIdleTimer();
         }
 
         function closePaymentGen() {
@@ -2194,6 +2235,7 @@
         }
 
         async function handleAdminLogout() {
+            stopAdminIdleTimer();
             clearAdminCredentialInputs();
             showAdminError('');
             if (typeof window.signOutAdminFromFirebase === 'function') {
@@ -4680,6 +4722,7 @@
             if (window.__activeAdminTab === 'analisa' && typeof window.loadAnalyticsData === 'function') {
                 window.loadAnalyticsData();
             }
+            if (typeof window.startAdminIdleTimer === 'function') window.startAdminIdleTimer();
         });
 
         window.isCurrentUserAuthorizedAdmin = () => isAuthorizedAdmin && auth.currentUser !== null;
