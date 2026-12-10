@@ -3381,25 +3381,45 @@
             setTimeout(sendAiChat, 250);
         }
 
-        (function initAfiBannerTilt() {
+        (function initAfiBannerChase() {
             const banner = document.getElementById('afiBanner');
             const avatar = document.getElementById('afiBannerAvatar');
             if (!banner || !avatar) return;
-            function tilt(clientX, clientY) {
-                const r = avatar.getBoundingClientRect();
-                const dx = (clientX - (r.left + r.width / 2)) / Math.max(r.width, 1);
-                const dy = (clientY - (r.top + r.height / 2)) / Math.max(r.height, 1);
-                const rx = Math.max(-16, Math.min(16, -dy * 12));
-                const ry = Math.max(-16, Math.min(16, dx * 12));
-                avatar.style.animation = 'none';
+            const wrap = avatar.parentElement;
+            let targetX = 0, targetY = 0, curX = 0, curY = 0, rafId = null, active = false;
+            function frame() {
+                curX += (targetX - curX) * 0.08;
+                curY += (targetY - curY) * 0.08;
+                const rx = Math.max(-16, Math.min(16, -curY * 0.55));
+                const ry = Math.max(-16, Math.min(16, curX * 0.55));
+                wrap.style.transform = 'translate(' + curX + 'px,' + curY + 'px)';
                 avatar.style.transform = 'rotateX(' + rx + 'deg) rotateY(' + ry + 'deg) scale(1.05)';
+                if (active || Math.abs(targetX - curX) > 0.1 || Math.abs(targetY - curY) > 0.1) {
+                    rafId = requestAnimationFrame(frame);
+                } else {
+                    rafId = null;
+                    wrap.style.transform = '';
+                    avatar.style.transform = '';
+                    avatar.style.animation = '';
+                }
             }
-            function reset() {
-                avatar.style.animation = '';
-                avatar.style.transform = '';
-            }
-            banner.addEventListener('pointermove', (e) => tilt(e.clientX, e.clientY));
-            banner.addEventListener('pointerleave', reset);
+            function kick() { if (!rafId) rafId = requestAnimationFrame(frame); }
+            banner.addEventListener('pointermove', (e) => {
+                const r = banner.getBoundingClientRect();
+                const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+                const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+                targetX = nx * 26;
+                targetY = ny * 16;
+                active = true;
+                avatar.style.animation = 'none';
+                kick();
+            });
+            banner.addEventListener('pointerleave', () => {
+                targetX = 0;
+                targetY = 0;
+                active = false;
+                kick();
+            });
         })();
 
         function openAnnouncements() {
