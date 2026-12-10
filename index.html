@@ -1652,7 +1652,7 @@
         </div>
 
         <!-- Strip quote harian -->
-        <div id="quoteStrip" class="hidden" style="margin: 14px 0 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); background: var(--card-bg); text-align: center;">
+        <div id="quoteStrip" class="hidden" style="margin: 14px 0 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); background: var(--card-bg); text-align: center; transition: opacity 0.45s ease;">
             <span id="quoteStripText" style="font-size: 12px; font-weight: 600; color: var(--text-main);"></span>
             <span id="quoteStripAuthor" style="font-size: 11px; color: var(--text-muted);"></span>
         </div>
@@ -4190,16 +4190,30 @@
         let currentHeroIdx = 0;
         let heroAutoTimer = null;
 
+        let quoteStripIdx = -1;
+        let quoteStripTimer = null;
+
         function renderQuoteStrip() {
             const strip = document.getElementById('quoteStrip');
             if (!strip || typeof SURVEY_QUOTES === 'undefined') return;
             const pool = SURVEY_QUOTES.umum.concat(SURVEY_QUOTES.belajar);
             if (!pool.length) return;
-            const daySeed = Math.floor(Date.now() / 86400000);
-            const q = pool[daySeed % pool.length];
-            document.getElementById('quoteStripText').textContent = '"' + q[0] + '"';
-            document.getElementById('quoteStripAuthor').textContent = q[1] ? ' — ' + q[1] : '';
-            strip.classList.remove('hidden');
+            const showNext = () => {
+                let next = Math.floor(Math.random() * pool.length);
+                if (pool.length > 1 && next === quoteStripIdx) next = (next + 1) % pool.length;
+                quoteStripIdx = next;
+                const q = pool[next];
+                strip.style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('quoteStripText').textContent = '"' + q[0] + '"';
+                    document.getElementById('quoteStripAuthor').textContent = q[1] ? ' — ' + q[1] : '';
+                    strip.classList.remove('hidden');
+                    strip.style.opacity = '1';
+                }, 450);
+            };
+            showNext();
+            clearInterval(quoteStripTimer);
+            quoteStripTimer = setInterval(showNext, 10000);
         }
 
         function initHeroCarousel() {
