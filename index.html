@@ -979,6 +979,33 @@
             font-weight: 700;
         }
 
+        /* Wizard survei Joki Tugas: satu pertanyaan per layar */
+        .wiz-face {
+            display: flex; flex-direction: column; align-items: center; gap: 2px;
+            padding: 10px 2px; border-radius: 14px; cursor: pointer;
+            background: var(--surface-subtle); border: 2px solid var(--border-color);
+            transition: transform .15s ease, border-color .15s ease, background .15s ease;
+        }
+        .wiz-face .wiz-face-emoji { font-size: 1.9rem; line-height: 1.15; filter: grayscale(70%); opacity: .75; transition: filter .15s ease, opacity .15s ease, transform .15s ease; }
+        .wiz-face .wiz-face-label { font-size: 0.6rem; font-weight: 700; color: var(--text-muted); text-align: center; }
+        .wiz-face:hover { transform: translateY(-2px); border-color: var(--accent-cyan); }
+        .wiz-face.selected { border-color: var(--accent-cyan); background: var(--accent-cyan-soft); transform: scale(1.06); }
+        .wiz-face.selected .wiz-face-emoji { filter: none; opacity: 1; transform: scale(1.15); }
+        .wiz-face.selected .wiz-face-label { color: var(--accent-cyan); }
+        .wiz-card {
+            width: 100%; text-align: left; padding: 14px; border-radius: 14px; cursor: pointer;
+            background: var(--surface-subtle); border: 2px solid var(--border-color);
+            color: var(--text-main); font-size: 0.85rem; font-weight: 700;
+            transition: border-color .15s ease, background .15s ease, transform .15s ease;
+        }
+        .wiz-card:hover { border-color: var(--accent-cyan); transform: translateY(-1px); }
+        .wiz-card.selected { border-color: var(--success); background: var(--success-soft); }
+        .wiz-screen { animation: wizSlideIn .3s ease both; }
+        @keyframes wizSlideIn {
+            from { opacity: 0; transform: translateX(18px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
         /* TAMBAHAN BARU: Drag Handle Atas & Panel Visual Affordance Abu-abu Kanan */
         .drag-handle {
             width: 44px;
@@ -1135,8 +1162,8 @@
             <!-- Tampilan Formulir Survei -->
             <div id="surveyFormView">
                 <h3 id="surveyTitle" class="font-extrabold text-base sm:text-lg pr-8">Survei Kepuasan Pelanggan</h3>
-                <p class="text-xs mb-3.5" style="color: var(--text-muted);">Penilaian jujur Anda (bintang 1–5) sangat berarti bagi evaluasi layanan AFIAR STORE.</p>
-                <p class="text-xs mb-3.5 font-semibold" style="color: var(--success);">✅ Gratis, cuma sekitar 1 menit — survei ini bukan pembelian dan tidak ada kewajiban lanjut.</p>
+                <p id="surveySubtitle" class="text-xs mb-3.5" style="color: var(--text-muted);">Penilaian jujur Anda (bintang 1–5) sangat berarti bagi evaluasi layanan AFIAR STORE.</p>
+                <p class="text-xs mb-3.5 font-semibold" style="color: var(--success);">✅ Aman 100% — formulir survei resmi AFIAR STORE, bukan doxing atau phishing. Sekitar 1 menit, identitas disamarkan.</p>
 
                 <!-- Kotak Error Validasi / Jaringan (Tetap mempertahankan isi form) -->
                 <div id="surveyErrorBanner" class="hidden mb-3.5 p-3 rounded-xl text-xs font-semibold" style="background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger);" role="alert"></div>
@@ -1167,8 +1194,8 @@
                 </div>
 
                 <!-- Step 1: Bintang 1-5 (Mulai dari 0 / Kosong) -->
-                <div class="themed-subbox rounded-xl p-3.5 text-center mb-3.5">
-                    <div class="text-xs font-bold mb-1" style="color: var(--text-main);">1. Berikan Rating Layanan (Wajib):</div>
+                <div id="surveyStep1Box" class="themed-subbox rounded-xl p-3.5 text-center mb-3.5">
+                    <div id="surveyStep1Label" class="text-xs font-bold mb-1" style="color: var(--text-main);">1. Berikan Rating Layanan (Wajib):</div>
                     <div class="flex items-center justify-center gap-1 star-wave-hint" id="starContainer">
                         <button type="button" class="star-btn" onclick="selectSurveyStar(1)" aria-label="Beri 1 Bintang">★</button>
                         <button type="button" class="star-btn" onclick="selectSurveyStar(2)" aria-label="Beri 2 Bintang">★</button>
@@ -1192,7 +1219,7 @@
 
                     <div class="space-y-3 pt-3 border-t" style="border-color: var(--border-color);">
                         <div>
-                            <div class="text-[11px] font-bold mb-1.5" style="color: var(--text-secondary);">3. Kondisi Akun Selama Masa Berlangganan (Wajib):</div>
+                            <div id="surveyConditionLabel" class="text-[11px] font-bold mb-1.5" style="color: var(--text-secondary);">3. Kondisi Akun Selama Masa Berlangganan (Wajib):</div>
                             <div class="grid grid-cols-3 gap-1.5" id="conditionOpts">
                                 <button type="button" class="mini-opt-btn" onclick="selectConditionOpt(this, 'Lancar Penuh')">🟢 Lancar Penuh</button>
                                 <button type="button" class="mini-opt-btn" onclick="selectConditionOpt(this, 'Sempat Kendala & Dibantu')">🟡 Dibantu Admin</button>
@@ -1201,7 +1228,7 @@
                         </div>
 
                         <div>
-                            <div class="text-[11px] font-bold mb-1.5" style="color: var(--text-secondary);">Rencana Setelah Masa Aktif Selesai (Opsional):</div>
+                            <div id="surveyNextPlanLabel" class="text-[11px] font-bold mb-1.5" style="color: var(--text-secondary);">Rencana Setelah Masa Aktif Selesai (Opsional):</div>
                             <div class="grid grid-cols-2 gap-1.5" id="nextPlanOpts">
                                 <button type="button" class="mini-opt-btn" onclick="selectPlanOpt(this, 'Mau Perpanjang')">🔄 Mau Perpanjang</button>
                                 <button type="button" class="mini-opt-btn" onclick="selectPlanOpt(this, 'Upgrade Bulanan / Private')">⬆️ Upgrade Paket</button>
@@ -1242,6 +1269,59 @@
                                 Kirim sebagai evaluasi privat khusus Admin (jangan tampilkan komentar saya di katalog publik)
                             </span>
                         </label>
+                    </div>
+                </div>
+
+                <!-- Wizard khusus Joki Tugas: satu pertanyaan per layar -->
+                <div id="jokiWizard" class="hidden">
+                    <div class="flex items-center gap-2 mb-3.5">
+                        <button type="button" id="wizBackBtn" onclick="wizGoBack()" class="hidden text-xs font-bold px-2.5 py-1.5 rounded-lg shrink-0" style="color: var(--text-secondary); background: var(--card-bg); border: 1px solid var(--border-color);">← Kembali</button>
+                        <div class="flex-1 h-2 rounded-full overflow-hidden" style="background: var(--border-color);">
+                            <div id="wizProgressBar" class="h-full rounded-full" style="width: 25%; background: var(--accent-cyan); transition: width .35s ease;"></div>
+                        </div>
+                        <span id="wizProgressText" class="text-[11px] font-bold shrink-0" style="color: var(--text-muted);">1/4</span>
+                    </div>
+                    <div id="wizError" class="hidden mb-3 p-3 rounded-xl text-xs font-semibold" style="background: var(--danger-soft); border: 1px solid var(--danger); color: var(--danger);" role="alert"></div>
+
+                    <!-- Layar 1: Kepuasan -->
+                    <div class="wiz-screen" data-step="1">
+                        <div class="text-sm font-extrabold text-center mb-1" style="color: var(--text-main);">Seberapa puas sama hasilnya?</div>
+                        <p class="text-xs text-center mb-4" style="color: var(--text-muted);">Pilih yang paling sesuai</p>
+                        <div class="grid grid-cols-5 gap-1.5" id="wizFaces"></div>
+                    </div>
+
+                    <!-- Layar 2: Hal yang berkesan -->
+                    <div class="wiz-screen hidden" data-step="2">
+                        <div id="wizTagPrompt" class="text-sm font-extrabold mb-3" style="color: var(--text-main);"></div>
+                        <div id="wizTags" class="flex flex-wrap gap-1.5 mb-4"></div>
+                        <button type="button" onclick="showWizStep(3)" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all">Lanjut →</button>
+                        <p class="text-[11px] text-center mt-2" style="color: var(--text-muted);">Boleh pilih lebih dari satu, atau lewati dan tulis komentar di akhir.</p>
+                    </div>
+
+                    <!-- Layar 3: Proses pengerjaan -->
+                    <div class="wiz-screen hidden" data-step="3">
+                        <div class="text-sm font-extrabold mb-3" style="color: var(--text-main);">Gimana proses pengerjaannya?</div>
+                        <div id="wizCondition" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Layar 4: Penutup -->
+                    <div class="wiz-screen hidden" data-step="4">
+                        <div class="text-sm font-extrabold mb-3" style="color: var(--text-main);">Kalau ada tugas lagi?</div>
+                        <div id="wizPlan" class="grid grid-cols-2 gap-1.5 mb-4"></div>
+                        <label for="wizNameInput" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Nama / Panggilan (Opsional — disamarkan otomatis):</label>
+                        <input type="text" id="wizNameInput" maxlength="40" placeholder="Contoh: Andrean (tampil sebagai A***n)" class="w-full themed-input rounded-lg px-3 py-2 text-xs mb-3">
+                        <label for="wizComment" class="block text-[11px] font-bold mb-1" style="color: var(--text-secondary);">Komentar (Opsional):</label>
+                        <textarea id="wizComment" rows="2" maxlength="300" placeholder="Ceritakan pengalamanmu — hasil tugasnya gimana, dapat nilai berapa?" class="w-full themed-input rounded-lg px-3 py-2 text-xs resize-y mb-3"></textarea>
+                        <div class="p-3 rounded-xl themed-subbox space-y-2 border mb-3.5" style="border-color: var(--border-color);">
+                            <div class="text-[11px] leading-relaxed" style="color: var(--text-secondary);">
+                                <strong style="color: var(--text-main);">📌 Privasi:</strong> Rating dan komentar akan ditampilkan di katalog AFIAR STORE dengan nama disamarkan dan nomor HP tersensor.
+                            </div>
+                            <label class="flex items-center gap-2 pt-1.5 border-t cursor-pointer select-none" style="border-color: var(--border-color);">
+                                <input type="checkbox" id="wizPrivateOnlyOpt" class="w-3.5 h-3.5 accent-cyan-600 rounded">
+                                <span class="text-[11px]" style="color: var(--text-muted);">Kirim privat khusus Admin (jangan tampilkan di katalog)</span>
+                            </label>
+                        </div>
+                        <button type="button" id="wizSubmitBtn" onclick="submitCustomerSurvey()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs uppercase tracking-wider rounded-xl shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed">Kirim Penilaian</button>
                     </div>
                 </div>
 
@@ -1305,6 +1385,16 @@
                     <button type="button" onclick="handleAdminLogout()" class="text-rose-500 font-bold hover:underline shrink-0">Keluar</button>
                 </div>
 
+                <div class="grid grid-cols-2 gap-1 p-1 rounded-xl themed-subbox">
+                    <button type="button" id="adminTabBtnAnalisa" onclick="switchAdminTab('analisa')" class="py-2 rounded-lg text-xs font-extrabold transition-all">📊 Analisa Web</button>
+                    <button type="button" id="adminTabBtnSurvei" onclick="switchAdminTab('survei')" class="py-2 rounded-lg text-xs font-extrabold transition-all">🎟️ Survei</button>
+                </div>
+
+                <div id="adminTabAnalisa" class="hidden">
+                    <div id="analyticsCard" class="space-y-3"></div>
+                </div>
+
+                <div id="adminTabSurvei" class="space-y-4">
                 <div class="space-y-3 p-3 rounded-xl themed-subbox border" style="border-color: var(--border-color);">
                     <div class="font-extrabold text-xs uppercase" style="color: var(--accent-cyan);">🎟️ Generator Tiket Survei Sekali Pakai</div>
                     <div>
@@ -1358,6 +1448,7 @@
                         </button>
                     </div>
                     <div id="auditRatingsListContainer" class="hidden max-h-60 overflow-y-auto space-y-2 text-[11px] custom-scrollbar pt-2 border-t" style="border-color: var(--border-color);"></div>
+                </div>
                 </div>
             </div>
         </div>
@@ -1654,6 +1745,11 @@
             if (typeof gtag === "function") {
                 gtag('event', eventName, params);
             }
+            // Analisa web internal (#admin): catat aktivitas anonim ke Firebase
+            const analyticsMap = { view_item: 'product_view', begin_whatsapp_order: 'wa_order', share_product: 'share', click_floating_cs: 'cs_click' };
+            if (analyticsMap[eventName] && typeof window.logAnalyticsEvent === 'function') {
+                window.logAnalyticsEvent(analyticsMap[eventName], params.item_name || null);
+            }
         }
 
         /* =========================================================
@@ -1696,7 +1792,25 @@
             }
         }
 
-        function openAdminSurveyGen() {
+        function switchAdminTab(tab) {
+            window.__activeAdminTab = tab;
+            const analisa = document.getElementById('adminTabAnalisa');
+            const survei = document.getElementById('adminTabSurvei');
+            const btnA = document.getElementById('adminTabBtnAnalisa');
+            const btnS = document.getElementById('adminTabBtnSurvei');
+            if (analisa) analisa.classList.toggle('hidden', tab !== 'analisa');
+            if (survei) survei.classList.toggle('hidden', tab !== 'survei');
+            [[btnA, tab === 'analisa'], [btnS, tab === 'survei']].forEach(([btn, on]) => {
+                if (!btn) return;
+                btn.style.background = on ? '#0284c7' : 'transparent';
+                btn.style.color = on ? '#ffffff' : 'var(--text-muted)';
+            });
+            if (tab === 'analisa' && typeof window.loadAnalyticsData === 'function') {
+                window.loadAnalyticsData();
+            }
+        }
+
+        function openAdminSurveyGen(tab) {
             const adminProdSelect = document.getElementById('adminGenProd');
             if (adminProdSelect && adminProdSelect.options.length === 0) {
                 products.forEach(p => {
@@ -1716,6 +1830,7 @@
 
             showAdminError('');
             clearAdminCredentialInputs();
+            switchAdminTab(tab === 'analisa' ? 'analisa' : 'survei');
 
             const modalEl = document.getElementById('adminSurveyGenModal');
             modalEl.classList.remove('hidden');
@@ -2601,6 +2716,282 @@
             }
         };
 
+        // Survei khusus Joki Tugas: pertanyaan & tag seputar hasil pengerjaan tugas,
+        // bukan akun berlangganan. Field data yang disimpan tetap sama (stars/tags/condition/nextPlan).
+        const surveyMatrixJoki = {
+            1: {
+                label: "😞 (1/5 — Kecewa Banget)",
+                prompt: "2. Maaf, hasilnya belum sesuai harapan. Bagian mana yang paling mengecewakan?",
+                tags: [
+                    "Hasil tidak sesuai instruksi",
+                    "Telat dari deadline",
+                    "Banyak error / harus revisi total",
+                    "Format berantakan",
+                    "Admin slow respon",
+                    "Harga tidak sebanding hasil"
+                ]
+            },
+            2: {
+                label: "😐 (2/5 — Kurang Puas)",
+                prompt: "2. Terima kasih masukannya. Apa yang paling kurang dari pengerjaannya?",
+                tags: [
+                    "Hasil kurang rapi",
+                    "Selesai mepet deadline",
+                    "Perlu revisi beberapa kali",
+                    "Komunikasi kurang jelas",
+                    "Harga terasa kemahalan"
+                ]
+            },
+            3: {
+                label: "🙂 (3/5 — Lumayan)",
+                prompt: "2. Apa yang sudah oke & apa yang perlu kami tingkatkan?",
+                tags: [
+                    "Hasil sesuai instruksi (+)",
+                    "Admin ramah & enak diajak diskusi (+)",
+                    "Harga bersahabat (+)",
+                    "Pengiriman agak mepet (-)",
+                    "Masih ada revisi kecil (-)"
+                ]
+            },
+            4: {
+                label: "😊 (4/5 — Puas!)",
+                prompt: "2. Senang mendengarnya. Apa yang paling kamu sukai?",
+                tags: [
+                    "Hasil rapi & sesuai brief",
+                    "Selesai sebelum deadline",
+                    "Admin fast respon",
+                    "Harga bersahabat",
+                    "Revisi ditanggapi cepat"
+                ]
+            },
+            5: {
+                label: "🤩 (5/5 — Puas Banget!)",
+                prompt: "2. Mantap. Pilih yang paling berkesan (boleh lebih dari satu):",
+                tags: [
+                    "🏆 Hasilnya memuaskan banget",
+                    "⚡ Selesai jauh sebelum deadline",
+                    "🎯 Sesuai instruksi, minim revisi",
+                    "💬 Admin fast respon & solutif",
+                    "💰 Harga worth it banget",
+                    "🔄 Pasti order lagi kalau ada tugas!"
+                ]
+            }
+        };
+
+        function isJokiSurvey() {
+            return !!(verifiedTicketRecord && verifiedTicketRecord.product === 'Joki Tugas');
+        }
+
+        // Ganti wording form survei khusus Joki Tugas; produk lain dikembalikan ke wording bawaan.
+        function applySurveyWording() {
+            const joki = isJokiSurvey();
+            const setText = function (id, text) {
+                const el = document.getElementById(id);
+                if (el) el.textContent = text;
+            };
+            setText('surveyTitle', joki ? 'Gimana Hasil Tugasnya?' : 'Survei Kepuasan Pelanggan');
+            setText('surveySubtitle', joki
+                ? 'Seberapa puas kamu dengan hasil pengerjaannya? Penilaianmu membantu kami menjaga kualitas untuk tugas berikutnya.'
+                : 'Penilaian jujur Anda (bintang 1–5) sangat berarti bagi evaluasi layanan AFIAR STORE.');
+            setText('surveyStep1Label', joki ? '1. Seberapa Puas Sama Hasilnya? (Wajib):' : '1. Berikan Rating Layanan (Wajib):');
+            setText('surveyConditionLabel', joki ? '3. Gimana Proses Pengerjaannya? (Wajib):' : '3. Kondisi Akun Selama Masa Berlangganan (Wajib):');
+            setText('surveyNextPlanLabel', joki ? 'Kalau Ada Tugas Lagi? (Opsional):' : 'Rencana Setelah Masa Aktif Selesai (Opsional):');
+
+            const condOpts = joki
+                ? [['🟢 Lancar & Tepat Waktu', 'Lancar & Tepat Waktu'], ['🟡 Sempat Revisi, Dibantu', 'Sempat Revisi & Dibantu'], ['🔴 Banyak Kendala', 'Banyak Kendala']]
+                : [['🟢 Lancar Penuh', 'Lancar Penuh'], ['🟡 Dibantu Admin', 'Sempat Kendala & Dibantu'], ['🔴 Sering Kendala', 'Sering Kendala']];
+            document.querySelectorAll('#conditionOpts .mini-opt-btn').forEach(function (btn, i) {
+                if (!condOpts[i]) return;
+                btn.textContent = condOpts[i][0];
+                const val = condOpts[i][1];
+                btn.onclick = function () { selectConditionOpt(btn, val); };
+            });
+
+            const planOpts = joki
+                ? [['🔄 Order Lagi di Sini', 'Mau Order Lagi'], ['👥 Rekomendasi ke Teman', 'Rekomendasi ke Teman'], ['👀 Coba Layanan Lain', 'Coba Layanan Lain'], ['⏸️ Belum Butuh Dulu', 'Belum Butuh Dulu']]
+                : [['🔄 Mau Perpanjang', 'Mau Perpanjang'], ['⬆️ Upgrade Paket', 'Upgrade Bulanan / Private'], ['👀 Coba Produk Lain', 'Coba Layanan Lain'], ['⏸️ Belum Butuh Dulu', 'Belum Butuh Dulu']];
+            document.querySelectorAll('#nextPlanOpts .mini-opt-btn').forEach(function (btn, i) {
+                if (!planOpts[i]) return;
+                btn.textContent = planOpts[i][0];
+                const val = planOpts[i][1];
+                btn.onclick = function () { selectPlanOpt(btn, val); };
+            });
+
+            const noteInp = document.getElementById('surveyCustomNote');
+            if (noteInp) noteInp.placeholder = joki
+                ? 'Ceritakan pengalamanmu — hasil tugasnya gimana, dapat nilai berapa?'
+                : 'Ceritakan pengalaman Anda menggunakan akun/layanan ini...';
+
+            // Joki Tugas memakai wizard satu pertanyaan per layar; produk lain formulir klasik.
+            const wizardEl = document.getElementById('jokiWizard');
+            const step1Box = document.getElementById('surveyStep1Box');
+            const dynamicSection = document.getElementById('surveyDynamicSection');
+            const classicSubmit = document.getElementById('submitSurveyBtn');
+            if (wizardEl) wizardEl.classList.toggle('hidden', !joki);
+            if (step1Box) step1Box.classList.toggle('hidden', joki);
+            if (dynamicSection && joki) dynamicSection.classList.add('hidden');
+            if (classicSubmit) classicSubmit.classList.toggle('hidden', joki);
+            if (joki) resetWizard();
+        }
+
+        // ===== Wizard survei Joki Tugas =====
+        let wizStep = 1;
+        const WIZ_FACES = [
+            ['😞', 'Kecewa'],
+            ['😐', 'Kurang'],
+            ['🙂', 'Lumayan'],
+            ['😊', 'Puas'],
+            ['🤩', 'Puas Banget']
+        ];
+        const WIZ_CONDITIONS = [
+            ['🟢 Lancar & Tepat Waktu', 'Lancar & Tepat Waktu'],
+            ['🟡 Sempat Revisi, Dibantu', 'Sempat Revisi & Dibantu'],
+            ['🔴 Banyak Kendala', 'Banyak Kendala']
+        ];
+        const WIZ_PLANS = [
+            ['🔄 Order Lagi di Sini', 'Mau Order Lagi'],
+            ['👥 Rekomendasi ke Teman', 'Rekomendasi ke Teman'],
+            ['👀 Coba Layanan Lain', 'Coba Layanan Lain'],
+            ['⏸️ Belum Butuh Dulu', 'Belum Butuh Dulu']
+        ];
+
+        function showWizError(msg) {
+            const el = document.getElementById('wizError');
+            if (!el) return;
+            if (!msg) { el.textContent = ''; el.classList.add('hidden'); }
+            else { el.textContent = msg; el.classList.remove('hidden'); }
+        }
+
+        function showWizStep(step) {
+            wizStep = step;
+            showWizError('');
+            document.querySelectorAll('#jokiWizard .wiz-screen').forEach(function (screen) {
+                const active = parseInt(screen.dataset.step, 10) === step;
+                screen.classList.toggle('hidden', !active);
+                if (active) {
+                    screen.style.animation = 'none';
+                    void screen.offsetWidth;
+                    screen.style.animation = '';
+                }
+            });
+            const bar = document.getElementById('wizProgressBar');
+            const text = document.getElementById('wizProgressText');
+            const back = document.getElementById('wizBackBtn');
+            if (bar) bar.style.width = (step * 25) + '%';
+            if (text) text.textContent = step + '/4';
+            if (back) back.classList.toggle('hidden', step === 1);
+        }
+
+        function wizGoBack() {
+            if (wizStep > 1) showWizStep(wizStep - 1);
+        }
+
+        function wizBuildTags(starCount) {
+            const config = surveyMatrixJoki[starCount] || surveyMatrixJoki[5];
+            const promptEl = document.getElementById('wizTagPrompt');
+            if (promptEl) promptEl.textContent = config.prompt.replace(/^2\.\s*/, '');
+            const container = document.getElementById('wizTags');
+            if (!container) return;
+            container.textContent = '';
+            config.tags.forEach(function (tagText) {
+                const pill = document.createElement('button');
+                pill.type = 'button';
+                pill.className = 'quick-tag-pill';
+                pill.textContent = tagText;
+                if (selectedSurveyTags.has(tagText)) pill.classList.add('selected');
+                pill.onclick = function () {
+                    if (selectedSurveyTags.has(tagText)) {
+                        selectedSurveyTags.delete(tagText);
+                        pill.classList.remove('selected');
+                    } else {
+                        selectedSurveyTags.add(tagText);
+                        pill.classList.add('selected');
+                    }
+                };
+                container.appendChild(pill);
+            });
+        }
+
+        function resetWizard() {
+            const facesEl = document.getElementById('wizFaces');
+            if (facesEl) {
+                facesEl.textContent = '';
+                WIZ_FACES.forEach(function (face, i) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'wiz-face';
+                    btn.setAttribute('aria-label', 'Beri ' + (i + 1) + ' dari 5 — ' + face[1]);
+                    const emoji = document.createElement('span');
+                    emoji.className = 'wiz-face-emoji';
+                    emoji.textContent = face[0];
+                    const label = document.createElement('span');
+                    label.className = 'wiz-face-label';
+                    label.textContent = face[1];
+                    btn.appendChild(emoji);
+                    btn.appendChild(label);
+                    btn.onclick = function () {
+                        currentSurveyStar = i + 1;
+                        selectedSurveyTags.clear();
+                        facesEl.querySelectorAll('.wiz-face').forEach(function (b, j) {
+                            b.classList.toggle('selected', j === i);
+                        });
+                        wizBuildTags(i + 1);
+                        setTimeout(function () { showWizStep(2); }, 280);
+                    };
+                    facesEl.appendChild(btn);
+                });
+            }
+            const condEl = document.getElementById('wizCondition');
+            if (condEl) {
+                condEl.textContent = '';
+                WIZ_CONDITIONS.forEach(function (opt) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'wiz-card';
+                    btn.textContent = opt[0];
+                    btn.onclick = function () {
+                        selectedSurveyCondition = opt[1];
+                        condEl.querySelectorAll('.wiz-card').forEach(function (b) {
+                            b.classList.toggle('selected', b === btn);
+                        });
+                        setTimeout(function () { showWizStep(4); }, 280);
+                    };
+                    condEl.appendChild(btn);
+                });
+            }
+            const planEl = document.getElementById('wizPlan');
+            if (planEl) {
+                planEl.textContent = '';
+                WIZ_PLANS.forEach(function (opt) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'mini-opt-btn';
+                    btn.textContent = opt[0];
+                    btn.onclick = function () {
+                        if (selectedSurveyNextPlan === opt[1]) {
+                            selectedSurveyNextPlan = '';
+                            btn.classList.remove('selected');
+                        } else {
+                            selectedSurveyNextPlan = opt[1];
+                            planEl.querySelectorAll('.mini-opt-btn').forEach(function (b) {
+                                b.classList.toggle('selected', b === btn);
+                            });
+                        }
+                    };
+                    planEl.appendChild(btn);
+                });
+            }
+            const nameInp = document.getElementById('wizNameInput');
+            const commentInp = document.getElementById('wizComment');
+            const privateChk = document.getElementById('wizPrivateOnlyOpt');
+            const wizSubmit = document.getElementById('wizSubmitBtn');
+            if (nameInp) nameInp.value = '';
+            if (commentInp) commentInp.value = '';
+            if (privateChk) privateChk.checked = false;
+            if (wizSubmit) { wizSubmit.disabled = false; wizSubmit.textContent = 'Kirim Penilaian'; }
+            showWizStep(1);
+        }
+
         let activeSurveyTicketId = null;
         let verifiedTicketRecord = null;
         let currentSurveyStar = 0;
@@ -2695,7 +3086,8 @@
                 btn.classList.toggle('active', idx < starCount);
             });
 
-            const config = surveyMatrix[starCount] || surveyMatrix[5];
+            const matrix = isJokiSurvey() ? surveyMatrixJoki : surveyMatrix;
+            const config = matrix[starCount] || matrix[5];
             const ratingLabel = document.getElementById('starRatingLabel');
             ratingLabel.textContent = config.label;
             ratingLabel.style.color = "var(--accent-gold)";
@@ -2776,6 +3168,7 @@
             const durTextEl = document.getElementById('surveyFixedDurationText');
             const durLabelEl = document.getElementById('surveyFixedDurationLabel');
             if (durLabelEl) durLabelEl.textContent = verifiedTicketRecord.durLabel;
+            applySurveyWording();
             const phoneRowEl = document.getElementById('surveyMaskedPhoneRow');
             const phoneTextEl = document.getElementById('surveyFixedMaskedPhone');
 
@@ -2810,6 +3203,7 @@
         async function submitCustomerSurvey() {
             if (isSubmittingSurvey) return;
             showSurveyError('');
+            showWizError('');
 
             if (!activeSurveyTicketId || !verifiedTicketRecord) {
                 showSurveyError("Tiket survei tidak valid atau sesi verifikasi telah berakhir. Silakan buka kembali tautan tiket dari WhatsApp Admin.");
@@ -2821,21 +3215,28 @@
                 return;
             }
 
-            const rawName = document.getElementById('surveyNameInput').value.trim();
-            const customNote = document.getElementById('surveyCustomNote').value.trim();
+            const jokiMode = isJokiSurvey();
+            const rawName = document.getElementById(jokiMode ? 'wizNameInput' : 'surveyNameInput').value.trim();
+            const customNote = document.getElementById(jokiMode ? 'wizComment' : 'surveyCustomNote').value.trim();
             const webNote = document.getElementById('surveyWebNote').value.trim();
-            const isPrivateOnly = document.getElementById('surveyPrivateOnlyOpt') && document.getElementById('surveyPrivateOnlyOpt').checked === true;
+            const privateChkEl = document.getElementById(jokiMode ? 'wizPrivateOnlyOpt' : 'surveyPrivateOnlyOpt');
+            const isPrivateOnly = privateChkEl && privateChkEl.checked === true;
             const hasConsent = !isPrivateOnly;
             const tagsArray = Array.from(selectedSurveyTags);
             const webTagsArray = Array.from(selectedWebTags);
 
             if (tagsArray.length === 0 && !customNote) {
-                showSurveyError("Pilih minimal 1 kalimat penilaian layanan atau tuliskan komentar Anda.");
+                if (jokiMode) {
+                    showWizStep(2);
+                    showWizError("Pilih minimal satu hal yang berkesan, atau tulis komentar di langkah terakhir.");
+                } else {
+                    showSurveyError("Pilih minimal 1 kalimat penilaian layanan atau tuliskan komentar Anda.");
+                }
                 return;
             }
 
             if (!selectedSurveyCondition) {
-                showSurveyError("Silakan pilih Kondisi Akun selama masa berlangganan pada poin 3.");
+                showSurveyError(isJokiSurvey() ? "Silakan pilih gimana proses pengerjaannya pada poin 3." : "Silakan pilih Kondisi Akun selama masa berlangganan pada poin 3.");
                 return;
             }
 
@@ -2844,7 +3245,7 @@
                 return;
             }
 
-            const submitBtn = document.getElementById('submitSurveyBtn');
+            const submitBtn = document.getElementById(jokiMode ? 'wizSubmitBtn' : 'submitSurveyBtn');
             isSubmittingSurvey = true;
             submitBtn.disabled = true;
             submitBtn.textContent = "Menyimpan Penilaian...";
@@ -2901,10 +3302,10 @@
                 showToast("Penilaian berhasil dikirim. Terima kasih.");
             } catch (err) {
                 const errMsg = err && err.message ? err.message : "Gagal menyimpan survei karena kendala jaringan atau izin akses. Silakan coba kirim ulang.";
-                showSurveyError(errMsg);
+                if (jokiMode) showWizError(errMsg); else showSurveyError(errMsg);
                 showToast("Gagal mengirim penilaian. Silakan periksa pesan pada formulir.");
                 submitBtn.disabled = false;
-                submitBtn.textContent = "Kirim Penilaian Sekarang";
+                submitBtn.textContent = jokiMode ? "Kirim Penilaian" : "Kirim Penilaian Sekarang";
             } finally {
                 isSubmittingSurvey = false;
             }
@@ -2919,6 +3320,48 @@
                 code += chars[randomBytes[i] % chars.length];
             }
             return code;
+        }
+
+        // Stok quote chat survei (pilihan Arya 10 Des 2026): satu tampil acak per tiket,
+        // sebelum penutup "Terima kasih". Format: [teks, penulis atau null].
+        const SURVEY_QUOTES = [
+            ["Feedback adalah sarapan para juara.", "Ken Blanchard"],
+            ["Kita semua butuh orang yang memberi masukan. Begitulah cara kita membaik.", "Bill Gates"],
+            ["Yang penting dalam komunikasi adalah mendengar apa yang tidak terucapkan.", "Peter Drucker"],
+            ["Saran dan kritik sering dianggap gangguan, padahal itu puncak terbaik untuk pertumbuhan.", "Cokro Gunawan"],
+            ["Masukan pelanggan bukanlah ancaman, melainkan peluang untuk berkembang. Dengarkan, lalu perbaiki.", null],
+            ["Kritik dari pelanggan adalah bahan untuk membuat usaha lebih baik.", null],
+            ["Pelanggan yang puas adalah strategi bisnis terbaik.", "Michael LeBoeuf"],
+            ["Orang akan lupa apa yang kamu katakan dan lakukan, tapi tidak akan lupa bagaimana kamu membuat mereka merasa.", "Maya Angelou"],
+            ["Keunggulan adalah hasil bertahap dari selalu berusaha lebih baik.", "Pat Riley"],
+            ["Apa yang terukur, akan membaik.", "Peter Drucker"],
+            ["Sedikit lebih baik setiap hari.", "Brian Tracy"],
+            ["Kejar perbaikan terus-menerus, bukan kesempurnaan.", "Kim Collins"],
+            ["Kesuksesan adalah jumlah usaha kecil yang diulang hari demi hari.", "Robert Collier"],
+            ["Kualitas adalah tanggung jawab semua orang.", "W. Edwards Deming"],
+            ["Tujuan kami: layanan yang bukan hanya terbaik, tapi legendaris.", "Sam Walton"],
+            ["Hal indah tentang belajar: tidak ada yang bisa mengambilnya darimu.", "B.B. King"],
+            ["Setiap ahli dulunya pemula. Teruslah berjalan.", null],
+            ["Masa depan milik mereka yang percaya pada keindahan impian mereka.", "Eleanor Roosevelt"],
+            ["Rahasia untuk maju adalah segera memulai.", null],
+            ["Perjalanan ribuan mil dimulai dari langkah kecil.", "Lao Tzu"],
+            ["Tak ada jalan pintas ke tempat yang layak dituju.", "Beverly Sills"],
+            ["Rasa sakit hari ini adalah kekuatan esok hari.", null],
+            ["Usaha tidak akan pernah mengkhianati hasil.", null],
+            ["Semuanya tampak mustahil sampai itu dilakukan.", "Nelson Mandela"],
+            ["Tidak ada pengganti untuk kerja keras.", "Thomas Edison"],
+            ["Selalu ada cara untuk menjadi lebih baik.", "Tiger Woods"],
+            ["Kamu tidak harus hebat untuk memulai, tapi harus memulai untuk menjadi hebat.", "Zig Ziglar"],
+            ["Jangan menunggu kesempatan. Ciptakan.", "George Bernard Shaw"],
+            ["Satu-satunya cara melakukan pekerjaan hebat adalah mencintai apa yang kamu lakukan.", "Steve Jobs"],
+            ["Bukan beban yang menjatuhkanmu, tapi cara kamu memikulnya.", "C.S. Lewis"],
+            ["Tidak masalah seberapa lambat kamu berjalan, asal tidak berhenti.", "Konfusius"],
+            ["Jangan jadi dirimu sendiri, tapi jadilah versi terbaik dari dirimu sendiri.", "Arya Rafi'"]
+        ];
+
+        function pickSurveyQuote() {
+            const q = SURVEY_QUOTES[Math.floor(Math.random() * SURVEY_QUOTES.length)];
+            return q[1] ? '"' + q[0] + '" — ' + q[1] : '"' + q[0] + '"';
         }
 
         async function createOneTimeSurveyTicket() {
@@ -2973,7 +3416,7 @@
                 const baseUrl = window.location.origin + window.location.pathname;
                 const inviteLink = `${baseUrl}?ticket=${encodeURIComponent(ticketCode)}`;
 
-                const waText = `Halo Kak! 👋\n\nMakasih banyak ya udah pakai *${prodName} (${durName})* di AFIAR STORE 🙏\n\nBoleh minta tolong sebentar? Kakak bisa isi survei singkat (cuma sekitar 1 menit) lewat link di bawah ini:\n\n👉 ${inviteLink}\n\nTenang aja Kak, link ini GRATIS dan cuma buat survei — nggak perlu beli apa-apa dan nggak ada kewajiban lanjut. Identitas Kakak juga tetap kami jaga privasinya 😊\n\nOh iya, kalau suatu saat mau perpanjang atau coba layanan lain, tinggal balas chat ini aja ya — santai aja, nggak ada kewajiban apa-apa.\n\nMakasih banyak ya Kak! 💛\n— AFIAR STORE`;
+                const waText = `Halo Kak, terima kasih sudah menggunakan *${prodName} (${durName})* di AFIAR STORE.\n\nMohon kesediaannya mengisi survei singkat (sekitar 1 menit) melalui tautan berikut:\n\n👉 ${inviteLink}\n\nTautan tersebut aman 100% — hanya berisi formulir survei AFIAR STORE, bukan doxing atau phishing, dan tidak meminta data pribadi apa pun. Nama yang ditampilkan akan disamarkan dan nomor HP tersensor.\n\n${pickSurveyQuote()}\n\nTerima kasih.\n— AFIAR STORE`;
 
                 await copyTextSafe(waText, `Tiket ${ticketCode} dibuat & Chat WA berhasil disalin!`);
 
@@ -3471,7 +3914,7 @@
                 e.target.value = '';
                 document.getElementById('clearSearchBtn').style.display = 'none';
                 triggerRender();
-                openAdminSurveyGen();
+                openAdminSurveyGen(cleanCmd === '#admin' ? 'analisa' : 'survei');
                 return;
             }
 
@@ -3711,7 +4154,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import {
-            getDatabase, ref, onValue, runTransaction, update, get, query, orderByChild, limitToLast, serverTimestamp
+            getDatabase, ref, onValue, runTransaction, update, get, query, orderByChild, limitToLast, serverTimestamp, push
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
         import {
             getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged
@@ -3780,6 +4223,9 @@
             if (authSec) authSec.classList.add('hidden');
             if (dashSec) dashSec.classList.remove('hidden');
             if (nameLabel) nameLabel.textContent = `Admin: ${user.email || user.uid} (Terotorisasi)`;
+            if (window.__activeAdminTab === 'analisa' && typeof window.loadAnalyticsData === 'function') {
+                window.loadAnalyticsData();
+            }
         });
 
         window.isCurrentUserAuthorizedAdmin = () => isAuthorizedAdmin && auth.currentUser !== null;
@@ -4329,6 +4775,258 @@
             runTransaction(itemRef, (currentViews) => {
                 return (currentViews || 0) + 1;
             });
+        };
+
+        /* =========================================================
+         * ANALISA WEB (#admin): aktivitas anonim -> /analytics_events
+         * Tanpa data pribadi: hanya jenis aktivitas, nama produk,
+         * waktu, sesi acak, dan jenis perangkat (hp/desktop).
+         * ========================================================= */
+        const analyticsSessionId = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        const analyticsDevice = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? 'hp' : 'desktop';
+
+        window.logAnalyticsEvent = function(type, productName) {
+            try {
+                if (isAuthorizedAdmin) return;
+                const payload = { t: String(type).slice(0, 20), ts: Date.now(), s: analyticsSessionId, d: analyticsDevice };
+                if (productName) payload.p = String(productName).slice(0, 80);
+                push(ref(db, 'analytics_events'), payload).catch(() => {});
+            } catch (e) { /* analitik tidak boleh mengganggu katalog */ }
+        };
+
+        // Kunjungan halaman; jeda 1,5 detik agar kunjungan admin sendiri tidak terhitung
+        // dan tautan tiket survei (?ticket=) tidak dihitung sebagai kunjungan katalog.
+        setTimeout(() => {
+            try {
+                if (!new URLSearchParams(window.location.search).has('ticket')) {
+                    window.logAnalyticsEvent('visit');
+                }
+            } catch (e) {}
+        }, 1500);
+
+        // [aggregate-start]
+        function aggregateAnalytics(events, nowTs) {
+            const DAY = 86400000;
+            const d0 = new Date(nowTs); d0.setHours(0, 0, 0, 0);
+            const todayStart = d0.getTime();
+            const visits = events.filter(e => e && e.t === 'visit' && typeof e.ts === 'number');
+            const inWin = (e, from, to) => e.ts >= from && e.ts < to;
+            const countVisits = (from, to) => visits.filter(e => inWin(e, from, to)).length;
+            const uniqSessions = (from, to) => new Set(visits.filter(e => inWin(e, from, to)).map(e => e.s)).size;
+            const win = (days) => {
+                const from = todayStart - (days - 1) * DAY;
+                return {
+                    count: countVisits(from, nowTs + 1),
+                    prev: countVisits(from - days * DAY, from),
+                    uniq: uniqSessions(from, nowTs + 1)
+                };
+            };
+            const daily14 = [];
+            for (let i = 13; i >= 0; i--) {
+                const from = todayStart - i * DAY;
+                daily14.push({ ts: from, count: countVisits(from, from + DAY) });
+            }
+            const from30 = todayStart - 29 * DAY;
+            const topProducts = (type) => {
+                const m = {};
+                events.forEach(e => {
+                    if (e && e.t === type && e.p && typeof e.ts === 'number' && e.ts >= from30) {
+                        m[e.p] = (m[e.p] || 0) + 1;
+                    }
+                });
+                return Object.entries(m).map(([name, count]) => ({ name, count }))
+                    .sort((a, b) => b.count - a.count).slice(0, 5);
+            };
+            const countType30 = (type) => events.filter(e => e && e.t === type && typeof e.ts === 'number' && e.ts >= from30).length;
+            const hourCounts = new Array(24).fill(0);
+            let hp = 0, desktop = 0;
+            visits.forEach(e => {
+                if (e.ts >= from30) {
+                    hourCounts[new Date(e.ts).getHours()]++;
+                    if (e.d === 'hp') hp++; else desktop++;
+                }
+            });
+            let busiestHour = -1, busiestCount = 0;
+            hourCounts.forEach((c, h) => { if (c > busiestCount) { busiestCount = c; busiestHour = h; } });
+            const firstTs = events.reduce((min, e) => (e && typeof e.ts === 'number' && e.ts < min) ? e.ts : min, Infinity);
+            return {
+                today: { count: countVisits(todayStart, nowTs + 1), prev: countVisits(todayStart - DAY, todayStart), uniq: uniqSessions(todayStart, nowTs + 1) },
+                last7: win(7),
+                last30: win(30),
+                daily14: daily14,
+                topViewed: topProducts('product_view'),
+                topWa: topProducts('wa_order'),
+                funnel: { visits: countVisits(from30, nowTs + 1), productViews: countType30('product_view'), waOrders: countType30('wa_order') },
+                busiestHour: busiestHour, busiestCount: busiestCount, hp: hp, desktop: desktop,
+                totalEvents: events.length,
+                firstTs: firstTs === Infinity ? null : firstTs
+            };
+        }
+        // [aggregate-end]
+
+        function analyticsEsc(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function analyticsDeltaChip(cur, prev) {
+            if (prev === 0) {
+                return cur > 0
+                    ? '<span class="font-extrabold" style="color: var(--success);">▲ baru</span>'
+                    : '<span style="color: var(--text-muted);">—</span>';
+            }
+            const pct = Math.round((cur - prev) / prev * 100);
+            if (pct === 0) return '<span style="color: var(--text-muted);">— 0%</span>';
+            return pct > 0
+                ? '<span class="font-extrabold" style="color: var(--success);">▲ ' + pct + '%</span>'
+                : '<span class="font-extrabold" style="color: var(--danger);">▼ ' + Math.abs(pct) + '%</span>';
+        }
+
+        function analyticsTopList(title, items, emptyText) {
+            const max = items.length ? items[0].count : 0;
+            const rows = items.length ? items.map((it, i) => `
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] font-extrabold w-4 text-center shrink-0" style="color: var(--accent-gold);">${i + 1}</span>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold truncate">${analyticsEsc(it.name)}</span>
+                            <span class="text-[11px] font-extrabold shrink-0">${it.count.toLocaleString('id-ID')}x</span>
+                        </div>
+                        <div class="h-1.5 rounded-full mt-0.5" style="background: rgba(125,125,125,0.18);">
+                            <div class="h-1.5 rounded-full" style="width: ${max ? Math.max(6, Math.round(it.count / max * 100)) : 0}%; background: linear-gradient(90deg, var(--accent-cyan), var(--accent-gold));"></div>
+                        </div>
+                    </div>
+                </div>`).join('')
+                : '<div class="text-[11px] text-center py-2" style="color: var(--text-muted);">' + emptyText + '</div>';
+            return `
+                <div class="p-3 rounded-xl themed-subbox border space-y-2" style="border-color: var(--border-color);">
+                    <div class="font-extrabold text-xs uppercase" style="color: var(--accent-cyan);">${title}</div>
+                    ${rows}
+                </div>`;
+        }
+
+        function renderAnalyticsCard(a, capped) {
+            const num = n => n.toLocaleString('id-ID');
+            const header = `
+                <div class="flex items-center justify-between">
+                    <div class="font-extrabold text-xs uppercase" style="color: var(--accent-gold);">📊 Analisa Web</div>
+                    <button type="button" onclick="loadAnalyticsData()" class="text-[10px] underline font-bold" style="color: var(--accent-cyan);">Segarkan</button>
+                </div>`;
+
+            if (!a.totalEvents) {
+                return header + `
+                <div class="p-4 rounded-xl themed-subbox border text-center space-y-1.5" style="border-color: var(--border-color);">
+                    <div class="text-2xl">🌱</div>
+                    <div class="text-xs font-extrabold">Belum ada data kunjungan</div>
+                    <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">Data mulai terkumpul otomatis begitu pengunjung membuka katalog. Buka katalog seperti pengunjung biasa, lalu kembali ke sini dan klik Segarkan.</p>
+                </div>`;
+            }
+
+            const statBox = (label, w, prevLabel) => `
+                <div class="p-3 rounded-xl themed-subbox border text-center" style="border-color: var(--border-color);">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">${label}</div>
+                    <div class="text-2xl font-extrabold leading-tight">${num(w.count)}</div>
+                    <div class="text-[10px]">${analyticsDeltaChip(w.count, w.prev)} <span style="color: var(--text-muted);">${prevLabel}</span></div>
+                    <div class="text-[10px] mt-0.5" style="color: var(--text-muted);">${num(w.uniq)} pengunjung unik</div>
+                </div>`;
+
+            const maxDay = Math.max(1, ...a.daily14.map(d => d.count));
+            const dayNames = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+            const bars = a.daily14.map((d, i) => {
+                const isToday = i === a.daily14.length - 1;
+                const h = d.count ? Math.max(8, Math.round(d.count / maxDay * 100)) : 3;
+                return `
+                <div class="flex-1 flex flex-col items-center justify-end gap-1 min-w-0" title="${dayNames[new Date(d.ts).getDay()]} ${new Date(d.ts).getDate()}/${new Date(d.ts).getMonth() + 1}: ${num(d.count)} kunjungan">
+                    <span class="text-[9px] font-extrabold" style="color: ${isToday ? 'var(--accent-gold)' : 'var(--text-muted)'};">${d.count || ''}</span>
+                    <div class="w-full rounded-t-md" style="height: ${h}%; min-height: 3px; background: ${isToday ? 'linear-gradient(180deg, var(--accent-gold), #d97706)' : 'linear-gradient(180deg, var(--accent-cyan), #0369a1)'}; opacity: ${d.count ? 1 : 0.35};"></div>
+                    <span class="text-[9px] font-bold" style="color: ${isToday ? 'var(--accent-gold)' : 'var(--text-muted)'};">${isToday ? 'Hari ini' : dayNames[new Date(d.ts).getDay()]}</span>
+                </div>`;
+            }).join('');
+
+            const f = a.funnel;
+            const funnelRow = (label, count, base) => `
+                <div>
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span class="font-bold">${label}</span>
+                        <span class="font-extrabold">${num(count)}</span>
+                    </div>
+                    <div class="h-2 rounded-full mt-0.5" style="background: rgba(125,125,125,0.18);">
+                        <div class="h-2 rounded-full" style="width: ${base ? Math.min(100, Math.max(4, Math.round(count / base * 100))) : 0}%; background: linear-gradient(90deg, var(--accent-cyan), var(--success));"></div>
+                    </div>
+                </div>`;
+            const conv = f.visits ? (f.waOrders / f.visits * 100).toFixed(1).replace('.', ',') : '0';
+
+            const deviceTotal = a.hp + a.desktop;
+            const hpPct = deviceTotal ? Math.round(a.hp / deviceTotal * 100) : 0;
+            const hourLabel = a.busiestHour >= 0
+                ? String(a.busiestHour).padStart(2, '0') + '.00–' + String((a.busiestHour + 1) % 24).padStart(2, '0') + '.00'
+                : '—';
+            const since = a.firstTs
+                ? new Date(a.firstTs).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+                : '—';
+
+            return header + `
+            <div class="grid grid-cols-3 gap-2">
+                ${statBox('Hari Ini', a.today, 'vs kemarin')}
+                ${statBox('7 Hari', a.last7, 'vs 7 hari sblmnya')}
+                ${statBox('30 Hari', a.last30, 'vs 30 hari sblmnya')}
+            </div>
+
+            <div class="p-3 rounded-xl themed-subbox border" style="border-color: var(--border-color);">
+                <div class="font-extrabold text-xs uppercase mb-2" style="color: var(--accent-cyan);">Kunjungan 14 Hari Terakhir</div>
+                <div class="flex items-end gap-1" style="height: 110px;">${bars}</div>
+            </div>
+
+            ${analyticsTopList('👀 Produk Paling Dilihat (30 hari)', a.topViewed, 'Belum ada produk yang dibuka pengunjung.')}
+            ${analyticsTopList('💬 Produk Paling Diklik Order WA (30 hari)', a.topWa, 'Belum ada klik order WA dari katalog.')}
+
+            <div class="p-3 rounded-xl themed-subbox border space-y-2" style="border-color: var(--border-color);">
+                <div class="font-extrabold text-xs uppercase" style="color: var(--accent-cyan);">Perjalanan Pengunjung (30 hari)</div>
+                ${funnelRow('🚪 Kunjungan katalog', f.visits, f.visits)}
+                ${funnelRow('👀 Lihat produk', f.productViews, f.visits)}
+                ${funnelRow('💬 Klik order WA', f.waOrders, f.visits)}
+                <p class="text-[11px]" style="color: var(--text-muted);">Konversi kunjungan → klik order: <span class="font-extrabold" style="color: var(--success);">${conv}%</span></p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div class="p-3 rounded-xl themed-subbox border text-center" style="border-color: var(--border-color);">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">⏰ Jam Tersibuk</div>
+                    <div class="text-base font-extrabold leading-tight mt-0.5">${hourLabel}</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">${num(a.busiestCount)} kunjungan (30 hari)</div>
+                </div>
+                <div class="p-3 rounded-xl themed-subbox border text-center" style="border-color: var(--border-color);">
+                    <div class="text-[10px] font-extrabold uppercase tracking-wide" style="color: var(--text-muted);">📱 Perangkat</div>
+                    <div class="text-base font-extrabold leading-tight mt-0.5">HP ${hpPct}%</div>
+                    <div class="text-[10px]" style="color: var(--text-muted);">Desktop ${100 - hpPct}% (30 hari)</div>
+                </div>
+            </div>
+
+            <p class="text-[10px] text-center" style="color: var(--text-muted);">Data sejak ${since} • ${num(a.totalEvents)} aktivitas tercatat${capped ? ' (menampilkan 10.000 terakhir)' : ''} • anonim, tanpa data pribadi</p>`;
+        }
+
+        window.loadAnalyticsData = async function() {
+            const card = document.getElementById('analyticsCard');
+            if (!card) return;
+            if (!window.isCurrentUserAuthorizedAdmin()) {
+                card.innerHTML = '<div class="p-4 rounded-xl themed-subbox border text-center text-xs" style="border-color: var(--border-color); color: var(--text-muted);">Masuk sebagai admin untuk melihat analisa web.</div>';
+                return;
+            }
+            card.innerHTML = '<div class="p-4 rounded-xl themed-subbox border text-center text-xs font-bold" style="border-color: var(--border-color); color: var(--text-muted);">Memuat data analisa…</div>';
+            try {
+                const snap = await get(query(ref(db, 'analytics_events'), orderByChild('ts'), limitToLast(10000)));
+                const events = Object.values(snap.val() || {});
+                card.innerHTML = renderAnalyticsCard(aggregateAnalytics(events, Date.now()), events.length >= 10000);
+            } catch (err) {
+                const denied = err && /permission/i.test(err.message || '');
+                card.innerHTML = `
+                <div class="p-4 rounded-xl themed-subbox border text-center space-y-1.5" style="border-color: var(--border-color);">
+                    <div class="text-2xl">${denied ? '🔐' : '⚠️'}</div>
+                    <div class="text-xs font-extrabold">${denied ? 'Izin database belum dipasang' : 'Gagal memuat data analisa'}</div>
+                    <p class="text-[11px] leading-relaxed" style="color: var(--text-muted);">${denied
+                        ? 'Node analytics_events belum diizinkan di Firebase Rules, jadi data kunjungan belum bisa dicatat/dibaca. Pasang rules yang diberikan Muse di Firebase Console, lalu klik Segarkan.'
+                        : 'Periksa koneksi internet, lalu klik Segarkan.'}</p>
+                    <button type="button" onclick="loadAnalyticsData()" class="text-[11px] underline font-bold" style="color: var(--accent-cyan);">Segarkan</button>
+                </div>`;
+            }
         };
     </script>
 </body>
