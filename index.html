@@ -3322,45 +3322,77 @@
             return code;
         }
 
-        // Stok quote chat survei (pilihan Arya 10 Des 2026): satu tampil acak per tiket,
+        // Stok quote chat survei (pilihan Arya 10 Des 2026), diklasifikasikan per
+        // kategori produk agar quote sesuai order pelanggan. Satu quote acak tampil
         // sebelum penutup "Terima kasih". Format: [teks, penulis atau null].
-        const SURVEY_QUOTES = [
-            ["Feedback adalah sarapan para juara.", "Ken Blanchard"],
-            ["Kita semua butuh orang yang memberi masukan. Begitulah cara kita membaik.", "Bill Gates"],
-            ["Yang penting dalam komunikasi adalah mendengar apa yang tidak terucapkan.", "Peter Drucker"],
-            ["Saran dan kritik sering dianggap gangguan, padahal itu puncak terbaik untuk pertumbuhan.", "Cokro Gunawan"],
-            ["Masukan pelanggan bukanlah ancaman, melainkan peluang untuk berkembang. Dengarkan, lalu perbaiki.", null],
-            ["Kritik dari pelanggan adalah bahan untuk membuat usaha lebih baik.", null],
-            ["Pelanggan yang puas adalah strategi bisnis terbaik.", "Michael LeBoeuf"],
-            ["Orang akan lupa apa yang kamu katakan dan lakukan, tapi tidak akan lupa bagaimana kamu membuat mereka merasa.", "Maya Angelou"],
-            ["Keunggulan adalah hasil bertahap dari selalu berusaha lebih baik.", "Pat Riley"],
-            ["Apa yang terukur, akan membaik.", "Peter Drucker"],
-            ["Sedikit lebih baik setiap hari.", "Brian Tracy"],
-            ["Kejar perbaikan terus-menerus, bukan kesempurnaan.", "Kim Collins"],
-            ["Kesuksesan adalah jumlah usaha kecil yang diulang hari demi hari.", "Robert Collier"],
-            ["Kualitas adalah tanggung jawab semua orang.", "W. Edwards Deming"],
-            ["Tujuan kami: layanan yang bukan hanya terbaik, tapi legendaris.", "Sam Walton"],
-            ["Hal indah tentang belajar: tidak ada yang bisa mengambilnya darimu.", "B.B. King"],
-            ["Setiap ahli dulunya pemula. Teruslah berjalan.", null],
-            ["Masa depan milik mereka yang percaya pada keindahan impian mereka.", "Eleanor Roosevelt"],
-            ["Rahasia untuk maju adalah segera memulai.", null],
-            ["Perjalanan ribuan mil dimulai dari langkah kecil.", "Lao Tzu"],
-            ["Tak ada jalan pintas ke tempat yang layak dituju.", "Beverly Sills"],
-            ["Rasa sakit hari ini adalah kekuatan esok hari.", null],
-            ["Usaha tidak akan pernah mengkhianati hasil.", null],
-            ["Semuanya tampak mustahil sampai itu dilakukan.", "Nelson Mandela"],
-            ["Tidak ada pengganti untuk kerja keras.", "Thomas Edison"],
-            ["Selalu ada cara untuk menjadi lebih baik.", "Tiger Woods"],
-            ["Kamu tidak harus hebat untuk memulai, tapi harus memulai untuk menjadi hebat.", "Zig Ziglar"],
-            ["Jangan menunggu kesempatan. Ciptakan.", "George Bernard Shaw"],
-            ["Satu-satunya cara melakukan pekerjaan hebat adalah mencintai apa yang kamu lakukan.", "Steve Jobs"],
-            ["Bukan beban yang menjatuhkanmu, tapi cara kamu memikulnya.", "C.S. Lewis"],
-            ["Tidak masalah seberapa lambat kamu berjalan, asal tidak berhenti.", "Konfusius"],
-            ["Jangan jadi dirimu sendiri, tapi jadilah versi terbaik dari dirimu sendiri.", "Arya Rafi'"]
-        ];
+        const SURVEY_QUOTES = {
+            // Umum: masukan, layanan, kualitas — cocok untuk semua produk
+            umum: [
+                ["Feedback adalah sarapan para juara.", "Ken Blanchard"],
+                ["Kita semua butuh orang yang memberi masukan. Begitulah cara kita membaik.", "Bill Gates"],
+                ["Yang penting dalam komunikasi adalah mendengar apa yang tidak terucapkan.", "Peter Drucker"],
+                ["Saran dan kritik sering dianggap gangguan, padahal itu puncak terbaik untuk pertumbuhan.", "Cokro Gunawan"],
+                ["Masukan pelanggan bukanlah ancaman, melainkan peluang untuk berkembang. Dengarkan, lalu perbaiki.", null],
+                ["Kritik dari pelanggan adalah bahan untuk membuat usaha lebih baik.", null],
+                ["Pelanggan yang puas adalah strategi bisnis terbaik.", "Michael LeBoeuf"],
+                ["Orang akan lupa apa yang kamu katakan dan lakukan, tapi tidak akan lupa bagaimana kamu membuat mereka merasa.", "Maya Angelou"],
+                ["Keunggulan adalah hasil bertahap dari selalu berusaha lebih baik.", "Pat Riley"],
+                ["Apa yang terukur, akan membaik.", "Peter Drucker"],
+                ["Sedikit lebih baik setiap hari.", "Brian Tracy"],
+                ["Kejar perbaikan terus-menerus, bukan kesempurnaan.", "Kim Collins"],
+                ["Kesuksesan adalah jumlah usaha kecil yang diulang hari demi hari.", "Robert Collier"],
+                ["Kualitas adalah tanggung jawab semua orang.", "W. Edwards Deming"],
+                ["Tujuan kami: layanan yang bukan hanya terbaik, tapi legendaris.", "Sam Walton"]
+            ],
+            // Belajar & usaha: Joki Tugas, Productivity & Edu, AI & Intelligence
+            belajar: [
+                ["Hal indah tentang belajar: tidak ada yang bisa mengambilnya darimu.", "B.B. King"],
+                ["Setiap ahli dulunya pemula. Teruslah berjalan.", null],
+                ["Masa depan milik mereka yang percaya pada keindahan impian mereka.", "Eleanor Roosevelt"],
+                ["Rahasia untuk maju adalah segera memulai.", null],
+                ["Perjalanan ribuan mil dimulai dari langkah kecil.", "Lao Tzu"],
+                ["Tak ada jalan pintas ke tempat yang layak dituju.", "Beverly Sills"],
+                ["Rasa sakit hari ini adalah kekuatan esok hari.", null],
+                ["Usaha tidak akan pernah mengkhianati hasil.", null],
+                ["Semuanya tampak mustahil sampai itu dilakukan.", "Nelson Mandela"],
+                ["Tidak ada pengganti untuk kerja keras.", "Thomas Edison"],
+                ["Selalu ada cara untuk menjadi lebih baik.", "Tiger Woods"],
+                ["Kamu tidak harus hebat untuk memulai, tapi harus memulai untuk menjadi hebat.", "Zig Ziglar"],
+                ["Jangan menunggu kesempatan. Ciptakan.", "George Bernard Shaw"],
+                ["Satu-satunya cara melakukan pekerjaan hebat adalah mencintai apa yang kamu lakukan.", "Steve Jobs"],
+                ["Bukan beban yang menjatuhkanmu, tapi cara kamu memikulnya.", "C.S. Lewis"],
+                ["Tidak masalah seberapa lambat kamu berjalan, asal tidak berhenti.", "Konfusius"],
+                ["Jangan jadi dirimu sendiri, tapi jadilah versi terbaik dari dirimu sendiri.", "Arya Rafi'"]
+            ],
+            // Hiburan & istirahat: Streaming & Hiburan
+            hiburan: [
+                ["Kadang hal paling produktif yang bisa kamu lakukan adalah beristirahat.", "Mark Black"],
+                ["Istirahat bukan kemalasan.", "John Lubbock"]
+            ],
+            // Kreativitas: Creative & Editing
+            kreatif: [
+                ["Imajinasi lebih penting daripada pengetahuan.", "Albert Einstein"],
+                ["Kamu tidak bisa menunggu inspirasi. Kamu harus mengejarnya.", "Jack London"],
+                ["Kreativitas adalah melihat yang dilihat semua orang, tapi memikirkan yang tidak dipikirkan siapa pun.", "Albert Einstein"],
+                ["Kreativitas adalah kecerdasan yang sedang bersenang-senang.", "Albert Einstein"]
+            ]
+        };
 
-        function pickSurveyQuote() {
-            const q = SURVEY_QUOTES[Math.floor(Math.random() * SURVEY_QUOTES.length)];
+        function pickSurveyQuote(prodName) {
+            const prod = (typeof products !== 'undefined' && Array.isArray(products))
+                ? products.find(p => p.name === prodName) : null;
+            const cat = prod ? String(prod.cat || '') : '';
+            let pool;
+            if (/STREAMING|HIBURAN/i.test(cat)) {
+                pool = SURVEY_QUOTES.hiburan.concat(SURVEY_QUOTES.umum);
+            } else if (/CREATIVE|EDITING/i.test(cat)) {
+                pool = SURVEY_QUOTES.kreatif.concat(SURVEY_QUOTES.belajar, SURVEY_QUOTES.umum);
+            } else if (/PRODUCTIVITY|EDU|AI|INTELLIGENCE/i.test(cat)) {
+                pool = SURVEY_QUOTES.belajar.concat(SURVEY_QUOTES.umum);
+            } else {
+                pool = SURVEY_QUOTES.umum.concat(SURVEY_QUOTES.belajar);
+            }
+            const q = pool[Math.floor(Math.random() * pool.length)];
             return q[1] ? '"' + q[0] + '" — ' + q[1] : '"' + q[0] + '"';
         }
 
@@ -3416,7 +3448,7 @@
                 const baseUrl = window.location.origin + window.location.pathname;
                 const inviteLink = `${baseUrl}?ticket=${encodeURIComponent(ticketCode)}`;
 
-                const waText = `Halo Kak, terima kasih sudah menggunakan *${prodName} (${durName})* di AFIAR STORE.\n\nMohon kesediaannya mengisi survei singkat (sekitar 1 menit) melalui tautan berikut:\n\n👉 ${inviteLink}\n\nTautan tersebut aman 100% — hanya berisi formulir survei AFIAR STORE, bukan doxing atau phishing, dan tidak meminta data pribadi apa pun. Nama yang ditampilkan akan disamarkan dan nomor HP tersensor.\n\n${pickSurveyQuote()}\n\nTerima kasih.\n— AFIAR STORE`;
+                const waText = `Halo Kak, terima kasih sudah menggunakan *${prodName} (${durName})* di AFIAR STORE.\n\nMohon kesediaannya mengisi survei singkat (sekitar 1 menit) melalui tautan berikut:\n\n👉 ${inviteLink}\n\nTautan tersebut aman 100% — hanya berisi formulir survei AFIAR STORE, bukan doxing atau phishing, dan tidak meminta data pribadi apa pun. Nama yang ditampilkan akan disamarkan dan nomor HP tersensor.\n\nSedikit pengingat untuk hari ini:\n${pickSurveyQuote(prodName)}\n\nTerima kasih.\n— AFIAR STORE`;
 
                 await copyTextSafe(waText, `Tiket ${ticketCode} dibuat & Chat WA berhasil disalin!`);
 
