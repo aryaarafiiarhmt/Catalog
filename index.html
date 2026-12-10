@@ -166,7 +166,7 @@
         }
         .header-subnav {
             display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 6px;
             margin-bottom: 8px;
         }
@@ -1556,10 +1556,6 @@
 
             <div class="header-subnav">
                 <a href="https://t.me/s/afiarstore" target="_blank" rel="noopener noreferrer" class="btn-top-link"><span>📢 Testimoni Tele ↗</span></a>
-                <button type="button" class="btn-top-link" onclick="openWelcomePopup(true)"><span>📖 Panduan Order</span></button>
-            </div>
-
-            <div class="header-subnav">
                 <a href="https://whatsapp.com/channel/0029VbENBAO4Spk7tuXdFQ3i" target="_blank" rel="noopener noreferrer" class="btn-top-link"><span>📢 Testimoni WA ↗</span></a>
                 <button type="button" class="btn-top-link" onclick="openWelcomePopup(true)"><span>📖 Panduan Order</span></button>
             </div>
@@ -1650,6 +1646,12 @@
                     </div>
                 </div>
             </section>
+        </div>
+
+        <!-- Strip quote harian -->
+        <div id="quoteStrip" class="hidden" style="margin: 14px 0 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); background: var(--card-bg); text-align: center;">
+            <span id="quoteStripText" style="font-size: 12px; font-weight: 600; color: var(--text-main);"></span>
+            <span id="quoteStripAuthor" style="font-size: 11px; color: var(--text-muted);"></span>
         </div>
 
         <!-- Category Tabs -->
@@ -4159,6 +4161,18 @@
         let currentHeroIdx = 0;
         let heroAutoTimer = null;
 
+        function renderQuoteStrip() {
+            const strip = document.getElementById('quoteStrip');
+            if (!strip || typeof SURVEY_QUOTES === 'undefined') return;
+            const pool = SURVEY_QUOTES.umum.concat(SURVEY_QUOTES.belajar);
+            if (!pool.length) return;
+            const daySeed = Math.floor(Date.now() / 86400000);
+            const q = pool[daySeed % pool.length];
+            document.getElementById('quoteStripText').textContent = '"' + q[0] + '"';
+            document.getElementById('quoteStripAuthor').textContent = q[1] ? ' — ' + q[1] : '';
+            strip.classList.remove('hidden');
+        }
+
         function initHeroCarousel() {
             const slidesContainer = document.getElementById('heroSlidesContainer');
             const dotsContainer = document.getElementById('heroDotsContainer');
@@ -4380,6 +4394,7 @@
         }
 
         initHeroCarousel();
+        renderQuoteStrip();
         renderProducts();
         window.renderReviewsUI();
 
