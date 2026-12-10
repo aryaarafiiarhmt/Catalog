@@ -1594,6 +1594,12 @@
     </div>
 
     <main class="app-shell">
+        <!-- Strip quote harian -->
+        <div id="quoteStrip" class="hidden" style="margin: 0 0 12px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); background: var(--card-bg); text-align: center; transition: opacity 0.45s ease;">
+            <span id="quoteStripText" style="font-size: 12px; font-weight: 600; color: var(--text-main);"></span>
+            <span id="quoteStripAuthor" style="font-size: 11px; color: var(--text-muted);"></span>
+        </div>
+
         <!-- Hero Spotlight Carousel & Google Maps Style Review Summary -->
         <div class="hero-section-wrap">
             <div class="hero-carousel" id="heroCarousel" aria-roledescription="carousel" aria-label="Sorotan Layanan Unggulan">
@@ -1649,12 +1655,6 @@
                     </div>
                 </div>
             </section>
-        </div>
-
-        <!-- Strip quote harian -->
-        <div id="quoteStrip" class="hidden" style="margin: 14px 0 4px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--border-color); border-left: 3px solid var(--accent-gold); background: var(--card-bg); text-align: center; transition: opacity 0.45s ease;">
-            <span id="quoteStripText" style="font-size: 12px; font-weight: 600; color: var(--text-main);"></span>
-            <span id="quoteStripAuthor" style="font-size: 11px; color: var(--text-muted);"></span>
         </div>
 
         <!-- Category Tabs -->
@@ -4120,70 +4120,37 @@
 
         const heroSpotlights = [
             {
-                prodId: 4,
-                tag: "PAKET BUNDLE POPULER",
-                category: "AI & Cloud Storage",
-                subtitle: "Include VEO3 & GDrive 2-5 TB",
-                title: "Gemini AI Pro + Google One",
-                desc: "Paket produktivitas AI & penyimpanan cloud 2–5 TB. Tersedia pilihan Sharing maupun Private Invite ke akun sendiri.",
-                bgGradient: "radial-gradient(circle at 75% 40%, rgba(142, 117, 178, 0.45), rgba(15, 19, 28, 0.95) 70%)",
-                cardBg: "linear-gradient(135deg, rgba(142, 117, 178, 0.35), rgba(30, 41, 59, 0.8))",
-                featureLabel: "GDrive 2-5 TB + VEO3"
+                prodId: 41,
+                tag: "PALING LARIS",
+                category: "Produktivitas & Edu",
+                subtitle: "Tugas • Format Word • Metopen",
+                title: "Joki Tugas",
+                desc: "Deadline mepet? Tugas sekolah/kuliah, perbaikan format Word, sampai bimbingan metopen — harga nego, disepakati dulu sebelum pengerjaan.",
+                bgGradient: "radial-gradient(circle at 75% 40%, rgba(245, 197, 66, 0.38), rgba(15, 19, 28, 0.95) 70%)",
+                cardBg: "linear-gradient(135deg, rgba(245, 197, 66, 0.32), rgba(30, 41, 59, 0.85))",
+                featureLabel: "Harga Nego • Kerahasiaan Terjaga"
             },
             {
-                prodId: 1,
-                tag: "BEST SELLER AI",
-                category: "AI & Intelligence",
-                subtitle: "Paid Legal • Garansi Backfree",
-                title: "ChatGPT Plus",
-                desc: "Akses cepat untuk bantuan tugas, riset, analisis data, hingga coding harian. Tersedia paket Harian, Mingguan, hingga Bulanan.",
-                bgGradient: "radial-gradient(circle at 75% 40%, rgba(0, 240, 255, 0.32), rgba(15, 19, 28, 0.95) 70%)",
-                cardBg: "linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(15, 23, 42, 0.85))",
-                featureLabel: "Paid Legal • Standby OTP"
-            },
-            {
-                prodId: 10,
-                tag: "STREAMING FAVORIT",
+                prodId: 9,
+                tag: "BEST SELLER STREAMING",
                 category: "Streaming & Hiburan",
                 subtitle: "Support iOS, Android, Laptop & TV",
-                title: "Netflix Bulanan & Harian",
-                desc: "Nonton film & series kualitas Ultra HD. Tersedia paket Harian mulai Rp 3.000 dan Bulanan mulai Rp 20.000.",
+                title: "Netflix Harian",
+                desc: "Nonton film & series kualitas Ultra HD tanpa langganan sebulan. Paket harian fleksibel, mulai 1 hari saja.",
                 bgGradient: "radial-gradient(circle at 75% 40%, rgba(229, 9, 20, 0.42), rgba(15, 19, 28, 0.95) 70%)",
                 cardBg: "linear-gradient(135deg, rgba(229, 9, 20, 0.35), rgba(15, 23, 42, 0.85))",
-                featureLabel: "1P2U • 1P1U • Semi Private"
+                featureLabel: "1P2U • 1P1U • Anti Limit"
             },
             {
-                prodId: 25,
-                tag: "FAVORIT KREATOR",
-                category: "Creative & Editing",
-                subtitle: "Invite Email Customer",
-                title: "Canva Pro & Education",
-                desc: "Buka seluruh elemen premium, fitur hapus background, dan template desain cukup menggunakan alamat email Anda.",
-                bgGradient: "radial-gradient(circle at 75% 40%, rgba(0, 196, 204, 0.38), rgba(15, 19, 28, 0.95) 70%)",
-                cardBg: "linear-gradient(135deg, rgba(0, 196, 204, 0.3), rgba(15, 23, 42, 0.85))",
-                featureLabel: "Harian • Bulanan • Lifetime"
-            },
-            {
-                prodId: 22,
-                tag: "OLAHRAGA & SERIES",
-                category: "Streaming & Hiburan",
-                subtitle: "Mobile • Smart TV • All Device",
-                title: "Vidio Platinum",
-                desc: "Nikmati tayangan olahraga, liga sepak bola, hingga Express Series pilihan. Tersedia paket Harian maupun Bulanan bergaransi.",
-                bgGradient: "radial-gradient(circle at 75% 40%, rgba(225, 29, 72, 0.4), rgba(15, 19, 28, 0.95) 70%)",
-                cardBg: "linear-gradient(135deg, rgba(225, 29, 72, 0.32), rgba(15, 23, 42, 0.85))",
-                featureLabel: "Garansi Backfree S&K"
-            },
-            {
-                prodId: 12,
-                tag: "BEBAS IKLAN",
-                category: "Streaming & Musik",
-                subtitle: "Include YouTube Music",
-                title: "YouTube Premium",
-                desc: "Streaming video dan musik bebas iklan serta putar di latar belakang. Tersedia opsi Sharing, Famplan Invite, hingga Indplan.",
-                bgGradient: "radial-gradient(circle at 75% 40%, rgba(255, 0, 0, 0.38), rgba(15, 19, 28, 0.95) 70%)",
-                cardBg: "linear-gradient(135deg, rgba(255, 0, 0, 0.3), rgba(15, 23, 42, 0.85))",
-                featureLabel: "Full Garansi Selama Durasi"
+                prodId: 2,
+                tag: "BEST SELLER AI",
+                category: "AI & Intelligence",
+                subtitle: "Sharing Legal • Garansi Backfree",
+                title: "ChatGPT Go",
+                desc: "Bantuan tugas, riset, dan coding harian dengan harga mahasiswa. Paket sharing harian sampai bulanan, bisa iOS, Android & Web.",
+                bgGradient: "radial-gradient(circle at 75% 40%, rgba(0, 240, 255, 0.32), rgba(15, 19, 28, 0.95) 70%)",
+                cardBg: "linear-gradient(135deg, rgba(0, 240, 255, 0.25), rgba(15, 23, 42, 0.85))",
+                featureLabel: "8U • 4U • 2U • Private Legal"
             }
         ];
 
