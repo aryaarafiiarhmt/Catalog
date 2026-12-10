@@ -4089,14 +4089,19 @@
             const displayPrice = formatPriceLabel(currentVariant.price);
             document.getElementById('modalPrice').textContent = displayPrice;
 
-            const msg = encodeURIComponent(`Halo Admin *AFIAR STORE*\nSaya ingin cek stok & memesan layanan berikut:\n\n• *Produk:* ${currentProd.name}\n• *Paket:* ${currentVariant.name}\n• *Harga:* ${displayPrice}\n\nApakah stoknya tersedia, Kak?`);
+            // Layanan nego (mis. Joki Tugas) tidak punya stok: tombol & pesan WA
+            // memakai "Konfirmasi Admin", bukan "Cek Stok".
+            const isNego = isNegoPrice(currentVariant.price);
+            const msg = encodeURIComponent(isNego
+                ? `Halo Admin *AFIAR STORE*\nSaya ingin konfirmasi & memesan layanan berikut:\n\n• *Produk:* ${currentProd.name}\n• *Layanan:* ${currentVariant.name}\n• *Harga:* ${displayPrice}\n\nMohon info ketersediaan dan harganya, Kak.`
+                : `Halo Admin *AFIAR STORE*\nSaya ingin cek stok & memesan layanan berikut:\n\n• *Produk:* ${currentProd.name}\n• *Paket:* ${currentVariant.name}\n• *Harga:* ${displayPrice}\n\nApakah stoknya tersedia, Kak?`);
 
             const waBtn1 = document.getElementById('waLink');
             const waBtn2 = document.getElementById('waLinkBackup');
 
             if (waBtn1) {
                 waBtn1.href = `https://wa.me/62882006216644?text=${msg}`;
-                waBtn1.innerHTML = `<span>Cek Stok / Pesan (WA 1)</span>`;
+                waBtn1.innerHTML = isNego ? `<span>Konfirmasi Admin (WA 1)</span>` : `<span>Cek Stok / Pesan (WA 1)</span>`;
             }
             if (waBtn2) {
                 waBtn2.href = `https://wa.me/6282149992412?text=${msg}`;
