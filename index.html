@@ -1324,6 +1324,9 @@
         }
         #annBanner { border-bottom: 2.5px solid var(--ink) !important; }
 
+        #catMenu { scroll-margin-top: 178px; }
+        @media (min-width: 640px) { #catMenu { scroll-margin-top: 130px; } }
+
         /* ===== MENU BAWAH MOBILE ===== */
         #bottomNav { display: none; }
         @media (max-width: 639px) {
@@ -1842,10 +1845,8 @@
                 </div>
             </div>
 
-            <div class="header-subnav">
-                <button type="button" class="btn-top-link" onclick="openTestimoni()"><span>📢 Testimoni Tele</span></button>
+            <div class="header-subnav" style="grid-template-columns: 1fr;">
                 <a href="https://whatsapp.com/channel/0029VbENBAO4Spk7tuXdFQ3i" target="_blank" rel="noopener noreferrer" class="btn-top-link"><span>📢 Testimoni WA ↗</span></a>
-                <button type="button" class="btn-top-link" onclick="openWelcomePopup(true)"><span>📖 Panduan Order</span></button>
             </div>
 
             <div class="search-wrapper">
@@ -1890,6 +1891,34 @@
             <p class="text-[11px] mb-3" style="color: var(--text-muted);">Preview langsung dari channel Telegram @afiarstore, terbaru di atas.</p>
             <div id="testimoniList" class="space-y-3"></div>
             <a href="https://t.me/s/afiarstore" target="_blank" rel="noopener noreferrer" class="block text-center text-xs font-extrabold mt-4 py-2.5" style="border: 2px solid var(--ink); border-radius: 12px; box-shadow: 3px 3px 0 var(--ink); background: var(--pop-cyan); color: #16130E; text-decoration: none;">Buka Channel Telegram ↗</a>
+        </div>
+    </div>
+
+    <!-- Panel Pilihan WA Admin -->
+    <div id="waChoicePanel" class="fixed inset-0 z-[9999] hidden items-end sm:items-center justify-center bg-black/80 backdrop-blur-sm p-3" role="dialog" aria-modal="true" aria-labelledby="waChoiceTitle">
+        <div class="themed-modal-card rounded-2xl p-5 max-w-md w-full relative shadow-2xl">
+            <button onclick="closeWaChoice()" class="close-modal" aria-label="Tutup Pilihan Admin">&times;</button>
+            <div class="text-[10px] font-extrabold uppercase tracking-wider mb-1 pr-8" style="color: var(--success);">💬 Cek Stok / Pesan</div>
+            <h3 id="waChoiceTitle" class="font-extrabold text-base mb-3">Hubungi Admin via WhatsApp</h3>
+            <div class="space-y-2.5">
+                <a href="https://wa.me/62882006216644?text=Halo%20Admin%20*AFIAR%20STORE*%2C%20saya%20ingin%20cek%20stok%20layanan%20di%20katalog." target="_blank" rel="noopener noreferrer" onclick="trackFunnelEvent('click_floating_cs')" class="flex items-center gap-3 p-3.5" style="border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); background: var(--pop-green); color: #16130E; text-decoration: none;">
+                    <span style="font-size: 22px;">🟢</span>
+                    <span class="flex-1 min-w-0">
+                        <span class="block font-extrabold text-sm">WA Admin 1 (Utama)</span>
+                        <span class="block text-[11px] font-semibold" style="color: #2C4A34;">+62 882-0062-16644</span>
+                    </span>
+                    <span class="font-extrabold">→</span>
+                </a>
+                <a href="https://wa.me/6282149992412?text=Halo%20Admin%20*AFIAR%20STORE*%2C%20saya%20ingin%20cek%20stok%20layanan%20di%20katalog." target="_blank" rel="noopener noreferrer" onclick="trackFunnelEvent('click_floating_cs')" class="flex items-center gap-3 p-3.5" style="border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 3px 3px 0 var(--ink); background: var(--pop-cyan); color: #16130E; text-decoration: none;">
+                    <span style="font-size: 22px;">🔵</span>
+                    <span class="flex-1 min-w-0">
+                        <span class="block font-extrabold text-sm">WA Admin 2 (Backup / Owner)</span>
+                        <span class="block text-[11px] font-semibold" style="color: #1E4048;">+62 821-4999-2412</span>
+                    </span>
+                    <span class="font-extrabold">→</span>
+                </a>
+            </div>
+            <p class="text-[11px] mt-3 text-center" style="color: var(--text-muted);">Admin 1 lagi terkendala? Langsung ke Admin 2 saja.</p>
         </div>
     </div>
 
@@ -2029,9 +2058,9 @@
         <button type="button" class="bnav-item" data-bnav="kategori" onclick="bottomNavGo('kategori')">
             <span class="bnav-icon">🗂️</span><span class="bnav-label">Kategori</span>
         </button>
-        <a class="bnav-item bnav-wa" href="https://wa.me/62882006216644?text=Halo%20Admin%20*AFIAR%20STORE*%2C%20saya%20ingin%20cek%20stok%20layanan%20di%20katalog." target="_blank" rel="noopener noreferrer" onclick="trackFunnelEvent('click_floating_cs')" aria-label="Pesan via WhatsApp">
+        <button type="button" class="bnav-item bnav-wa" onclick="openWaChoice()" aria-label="Pesan via WhatsApp">
             <span class="bnav-icon">💬</span><span class="bnav-label">Pesan</span>
-        </a>
+        </button>
         <button type="button" class="bnav-item" data-bnav="testimoni" onclick="openTestimoni()">
             <span class="bnav-icon">⭐</span><span class="bnav-label">Testimoni</span>
         </button>
@@ -3024,6 +3053,16 @@
 
         function closeTestimoni() {
             const panel = document.getElementById('testimoniPanel');
+            if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
+        }
+
+        function openWaChoice() {
+            const panel = document.getElementById('waChoicePanel');
+            if (panel) { panel.classList.remove('hidden'); panel.classList.add('flex'); }
+        }
+
+        function closeWaChoice() {
+            const panel = document.getElementById('waChoicePanel');
             if (panel) { panel.classList.add('hidden'); panel.classList.remove('flex'); }
         }
 
