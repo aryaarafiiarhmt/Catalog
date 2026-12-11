@@ -2057,7 +2057,7 @@
                 <div>
                     <h3 id="aiChatTitle" class="font-extrabold text-lg" style="line-height: 1.15;">Mochi</h3>
                     <div class="text-[11px] font-bold" style="color: var(--text-muted);">🟢 Asisten AI AFIAR STORE • siap bantu pilih produk</div>
-                    <button type="button" id="afiVoiceBtn" onclick="toggleAfiVoice()" class="ai-quick" style="margin-top: 5px;">🔇 Suara Mochi: Mati</button>
+                    <button type="button" id="afiVoiceBtn" onclick="toggleAfiVoice()" class="ai-quick" style="margin-top: 5px;">🔊 Suara Mochi: Nyala</button>
                 </div>
             </div>
             <div id="aiChatMessages" class="space-y-2.5 custom-scrollbar" style="overflow-y: auto; flex: 1; min-height: 180px; padding-right: 2px;"></div>
@@ -3363,18 +3363,34 @@
                 if (sessionStorage.getItem('afi_greeted')) return;
                 if (window.location.search.indexOf('ticket=') !== -1) return;
             } catch (e) { /* abaikan */ }
+            let greetShown = false;
+            let greetState = 'pending'; // pending -> attempted -> done
+            function speakMochiGreeting() {
+                if (greetState === 'done' || !afiVoiceOn) return;
+                greetState = 'attempted';
+                speakAfi('Halo! Saya Mochi, asisten AI AFIAR STORE. Bingung pilih produk? Ceritakan kebutuhanmu, saya rekomendasikan yang paling cocok.');
+                setTimeout(() => {
+                    // Kalau browser memblokir suara otomatis, tunggu sentuhan pertama
+                    greetState = ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) ? 'done' : 'pending';
+                }, 800);
+            }
+            const firstTouch = () => { if (greetShown && greetState === 'pending') speakMochiGreeting(); };
+            window.addEventListener('pointerdown', firstTouch, { passive: true });
+            window.addEventListener('keydown', firstTouch);
             setTimeout(() => {
                 const g = document.getElementById('afiGreeting');
                 if (!g) return;
                 g.classList.add('show');
+                greetShown = true;
                 playAfiPop();
+                speakMochiGreeting();
                 try { sessionStorage.setItem('afi_greeted', '1'); } catch (e) { /* abaikan */ }
                 afiGreetingTimer = setTimeout(hideAfiGreeting, 9000);
             }, 1500);
         })();
 
-        let afiVoiceOn = false;
-        try { afiVoiceOn = localStorage.getItem('afi_voice') === '1'; } catch (e) { /* abaikan */ }
+        let afiVoiceOn = true;
+        try { afiVoiceOn = localStorage.getItem('afi_voice') !== '0'; } catch (e) { /* abaikan */ }
 
         function updateAfiVoiceBtn() {
             const btn = document.getElementById('afiVoiceBtn');
@@ -3397,7 +3413,7 @@
                 const utter = new SpeechSynthesisUtterance(clean);
                 utter.lang = 'id-ID';
                 utter.pitch = 1.05;
-                utter.rate = 0.92;
+                utter.rate = 0.96;
                 const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().indexOf('id') === 0);
                 const score = v => {
                     const n = (v.name || '').toLowerCase();
