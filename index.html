@@ -3396,8 +3396,8 @@
                 if (!clean) return;
                 const utter = new SpeechSynthesisUtterance(clean);
                 utter.lang = 'id-ID';
-                utter.pitch = 1.15;
-                utter.rate = 0.98;
+                utter.pitch = 1.05;
+                utter.rate = 0.92;
                 const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().indexOf('id') === 0);
                 const score = v => {
                     const n = (v.name || '').toLowerCase();
@@ -3412,7 +3412,14 @@
                 };
                 voices.sort((a, b) => score(b) - score(a));
                 if (voices.length) utter.voice = voices[0];
-                window.speechSynthesis.speak(utter);
+                // Bacakan per kalimat biar ada jeda alami gaya narator dan tidak terpotong di Chrome
+                const parts = clean.match(/[^.!?]+[.!?]+|[^.!?]+$/g) || [clean];
+                parts.forEach(part => {
+                    const u = new SpeechSynthesisUtterance(part.trim());
+                    u.lang = utter.lang; u.pitch = utter.pitch; u.rate = utter.rate;
+                    if (utter.voice) u.voice = utter.voice;
+                    window.speechSynthesis.speak(u);
+                });
             } catch (e) { /* abaikan */ }
         }
 
