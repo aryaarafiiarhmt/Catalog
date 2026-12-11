@@ -3385,14 +3385,33 @@
             if (!afiVoiceOn || !('speechSynthesis' in window)) return;
             try {
                 window.speechSynthesis.cancel();
-                const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').replace(/\*/g, '');
+                const clean = String(text)
+                    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
+                    .replace(/\*/g, '')
+                    .replace(/https?:\/\/\S+/g, '')
+                    .replace(/Rp\s?([\d.]+)/g, (m, n) => n.replace(/\./g, '') + ' rupiah')
+                    .replace(/\bWA\b/g, 'WhatsApp')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+                if (!clean) return;
                 const utter = new SpeechSynthesisUtterance(clean);
                 utter.lang = 'id-ID';
-                utter.pitch = 1.6;
-                utter.rate = 1.05;
-                const voices = window.speechSynthesis.getVoices();
-                const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().indexOf('id') === 0);
-                if (idVoice) utter.voice = idVoice;
+                utter.pitch = 1.15;
+                utter.rate = 0.98;
+                const voices = window.speechSynthesis.getVoices().filter(v => v.lang && v.lang.toLowerCase().indexOf('id') === 0);
+                const score = v => {
+                    const n = (v.name || '').toLowerCase();
+                    let sc = 0;
+                    if (n.indexOf('gadis') !== -1) sc += 5;
+                    if (n.indexOf('female') !== -1 || n.indexOf('perempuan') !== -1) sc += 4;
+                    if (n.indexOf('google') !== -1) sc += 3;
+                    if (n.indexOf('natural') !== -1 || n.indexOf('online') !== -1) sc += 3;
+                    if (n.indexOf('microsoft') !== -1) sc += 1;
+                    if (n.indexOf('andika') !== -1 || n.indexOf('male') !== -1) sc -= 4;
+                    return sc;
+                };
+                voices.sort((a, b) => score(b) - score(a));
+                if (voices.length) utter.voice = voices[0];
                 window.speechSynthesis.speak(utter);
             } catch (e) { /* abaikan */ }
         }
