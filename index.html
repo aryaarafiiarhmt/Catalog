@@ -664,14 +664,16 @@
         }
         .product-card:active { transform: scale(0.98); }
 
+        .product-card.has-badge { padding-top: clamp(30px, 7vw, 36px); }
         .badge {
-            position: absolute; top: 8px; left: 8px;
+            position: absolute; top: 7px; left: 7px; z-index: 2;
+            max-width: calc(100% - 14px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
             background: var(--danger-soft);
             border: 1px solid rgba(225, 29, 72, 0.35);
             color: var(--danger);
-            font-size: 0.55rem;
+            font-size: clamp(0.45rem, 1.9vw, 0.55rem);
             font-weight: 800;
-            padding: 2px 6px;
+            padding: 2px 5px;
             border-radius: 5px;
             text-transform: uppercase;
             letter-spacing: 0.4px;
@@ -3317,7 +3319,7 @@
             const input = document.getElementById('aiChatInput');
             const sendBtn = document.getElementById('aiChatSendBtn');
             const text = input ? input.value.trim() : '';
-            if (!text) return;
+            if (!text) return false;
             input.value = '';
             appendAiBubble(text, 'user');
             aiChatHistory.push({ role: 'user', content: text });
@@ -3848,19 +3850,21 @@
             const last = Number(localStorage.getItem('afiar_comment_last') || 0);
             if (Date.now() - last < 30000) {
                 if (typeof showToast === 'function') showToast('Tunggu sebentar sebelum berkomentar lagi ya');
-                return;
+                return false;
             }
-            if (typeof window.postReviewComment !== 'function') return;
+            if (typeof window.postReviewComment !== 'function') return false;
             btn.disabled = true;
             try {
                 await window.postReviewComment(rid, (nameInput.value || '').trim(), text);
                 localStorage.setItem('afiar_comment_last', String(Date.now()));
                 textInput.value = '';
+                return true;
             } catch (err) {
                 if (typeof showToast === 'function') showToast('Gagal mengirim komentar, coba lagi');
             } finally {
                 btn.disabled = false;
             }
+            return false;
         }
 
         function buildReviewSocialFooter(rid) {
@@ -3926,15 +3930,21 @@
             sendBtn.type = 'button';
             sendBtn.className = 'px-3 py-1.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-[11px] rounded-lg transition-all disabled:opacity-50';
             sendBtn.textContent = 'Kirim Komentar';
-            sendBtn.addEventListener('click', () => submitReviewComment(rid, nameInput, textInput, sendBtn));
+            sendBtn.addEventListener('click', async () => { const ok = await submitReviewComment(rid, nameInput, textInput, sendBtn); if (ok) { form.classList.add('hidden'); renderReviewCommentList(rid); } });
             form.appendChild(nameInput); form.appendChild(textInput); form.appendChild(sendBtn);
             section.appendChild(form);
             wrap.appendChild(section);
 
             commentBtn.addEventListener('click', () => {
-                const opening = section.classList.contains('hidden');
-                section.classList.toggle('hidden');
-                if (opening) renderReviewCommentList(rid);
+                if (section.classList.contains('hidden')) {
+                    section.classList.remove('hidden');
+                    form.classList.remove('hidden');
+                    renderReviewCommentList(rid);
+                } else if (form.classList.contains('hidden')) {
+                    form.classList.remove('hidden');
+                } else {
+                    section.classList.add('hidden');
+                }
             });
 
             setTimeout(() => refreshReactionCounts(rid), 0);
@@ -5390,6 +5400,7 @@
                 card.setAttribute('aria-label', `Lihat detail ${p.name}`);
 
                 if (p.badges.length > 0) {
+                    card.classList.add('has-badge');
                     const badgeEl = document.createElement('div');
                     badgeEl.className = `badge ${p.badges[0] === 'BUNDLE' ? 'promo' : ''}`;
                     badgeEl.textContent = p.badges[0];
