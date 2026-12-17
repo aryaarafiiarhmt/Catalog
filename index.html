@@ -1929,12 +1929,17 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <button type="button" onclick="paymentCopyChat()" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all">📋 Salin Chat</button>
                     <button type="button" onclick="paymentOpenWhatsApp()" class="py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs rounded-xl transition-all">💬 Buka di WhatsApp</button>
-                    <a href="qris-payment-template.png" download="qris-afiar-store.png" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all text-center flex items-center justify-center">⬇️ Unduh Gambar QR</a>
+                    <a id="payGenQrDownload" href="qris-payment-template.png" download="qris-shopee-afiar-store.png" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl transition-all text-center flex items-center justify-center">⬇️ Unduh Gambar QR</a>
                 </div>
 
                 <div class="p-3 rounded-xl themed-subbox border text-center" style="border-color: var(--border-color);">
-                    <div class="text-[11px] font-bold mb-2" style="color: var(--text-secondary);">Kirim gambar ini bersama chat di atas</div>
-                    <img src="qris-payment-template.png" alt="Template QRIS AFIAR STORE" style="max-width: 260px;" class="w-full mx-auto rounded-xl border" loading="lazy">
+                    <div class="text-[11px] font-bold mb-2" style="color: var(--text-secondary);">Pilih QRIS — kirim gambarnya bersama chat di atas</div>
+                    <div class="grid grid-cols-2 gap-2 mb-3" role="group" aria-label="Pilihan QRIS">
+                        <button type="button" id="payGenQrShopee" onclick="paymentPilihQris('shopee')" class="py-2 font-extrabold text-xs rounded-xl transition-all" style="border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink); background:var(--pop-yellow); color:#16130E;">QRIS Shopee</button>
+                        <button type="button" id="payGenQrDana" onclick="paymentPilihQris('dana')" class="py-2 font-extrabold text-xs rounded-xl transition-all" style="border:2.5px solid var(--ink); box-shadow:3px 3px 0 var(--ink); background:var(--card-bg); color:var(--text-main);">QRIS DANA</button>
+                    </div>
+                    <img id="payGenQrImg" src="qris-payment-template.png" alt="Template QRIS Shopee AFIAR STORE" style="max-width: 260px;" class="w-full mx-auto rounded-xl border" loading="lazy">
+                    <div id="payGenQrLabel" class="text-[10px] font-semibold mt-2" style="color: var(--text-muted);">QRIS Shopee — AFIAR STORE - Catering (NMID: ID1026544678653)</div>
                 </div>
             </div>
         </div>
@@ -2680,6 +2685,27 @@
             const totalLabel = isNego ? 'Sesuai kesepakatan' : 'Rp ' + price;
             const payText = isNego ? 'Harga sesuai kesepakatan ya Kak — diskusikan dulu dengan admin sebelum pembayaran.' : 'Pembayaran via QRIS, scan kode QR di bawah ini ya Kak.\n\nSetelah bayar, kirim screenshot bukti pembayarannya ke sini, biar langsung kami proses.';
             preview.value = greeting + ' terima kasih sudah order di AFIAR STORE 🙏\n\nBerikut detail ordernya:\n• Produk: ' + sel.prod.name + '\n• Paket: ' + paket + '\n• Total: ' + totalLabel + '\n\n' + payText + ' Terima kasih Kak 🙏';
+        }
+
+        function paymentPilihQris(jenis) {
+            const data = jenis === 'dana'
+                ? { src: 'qris-dana-template.jpg', download: 'qris-dana-afiar-store.jpg', alt: 'Template QRIS DANA AFIAR STORE', label: 'QRIS DANA — Afiar Store, Makanan (NMID: ID1026666356377)' }
+                : { src: 'qris-payment-template.png', download: 'qris-shopee-afiar-store.png', alt: 'Template QRIS Shopee AFIAR STORE', label: 'QRIS Shopee — AFIAR STORE - Catering (NMID: ID1026544678653)' };
+            const img = document.getElementById('payGenQrImg');
+            const dl = document.getElementById('payGenQrDownload');
+            const label = document.getElementById('payGenQrLabel');
+            if (img) { img.src = data.src; img.alt = data.alt; }
+            if (dl) { dl.href = data.src; dl.setAttribute('download', data.download); }
+            if (label) label.textContent = data.label;
+            const aktif = jenis === 'dana' ? 'payGenQrDana' : 'payGenQrShopee';
+            ['payGenQrShopee', 'payGenQrDana'].forEach(id => {
+                const b = document.getElementById(id);
+                if (!b) return;
+                const on = id === aktif;
+                b.style.background = on ? 'var(--pop-yellow)' : 'var(--card-bg)';
+                b.style.color = on ? '#16130E' : 'var(--text-main)';
+                b.setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
         }
 
         function paymentCopyChat() {
